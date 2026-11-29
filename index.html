@@ -1460,9 +1460,10 @@ const SOUNDS={
   open:c=>noise(c,{d:.22,g:.06,f:450,f2:2600}),
   delete:c=>{tone(c,{f:230,f2:105,d:.22,g:.16,type:'triangle'});noise(c,{d:.14,g:.04,f:380,f2:180})},
   theme:c=>{const up=!isDarkNow();noise(c,{d:.38,g:.05,f:up?500:3200,f2:up?3200:500});tone(c,{f:up?520:880,f2:up?880:520,d:.32,g:.04})},
+  logo:c=>{noise(c,{d:.28,g:.035,f:600,f2:3800});tone(c,{f:880,f2:1320,t:.04,d:.16,g:.09,type:'triangle'});tone(c,{f:1760,t:.16,d:.42,g:.11});tone(c,{f:2637,t:.16,d:.32,g:.04});tone(c,{f:3520,t:.2,d:.18,g:.015})},
   celebrate:c=>{[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{tone(c,{f,t:i*.075,d:.55,g:.1});tone(c,{f:f*2,t:i*.075,d:.25,g:.025})});noise(c,{t:.3,d:.7,g:.035,f:5000,f2:9500,q:.5})}
 };
-const HAPT={check:12,success:[10,40,14],delete:[18,30,18],coin:14,celebrate:[12,50,12,50,24],drag:8};
+const HAPT={logo:[10,35,18],check:12,success:[10,40,14],delete:[18,30,18],coin:14,celebrate:[12,50,12,50,24],drag:8};
 function haptic(n){if(S.config.haptic===false)return;try{const v=HAPT[n];if(v&&navigator.vibrate&&window.matchMedia('(pointer:coarse)').matches)navigator.vibrate(v)}catch(_){}}
 function sfx(name){haptic(name);if(!sfxOn()||!SOUNDS[name])return;const c=actx();if(!c)return;SFX.out.gain.value=sfxVol();try{SOUNDS[name](c)}catch(_){}}
 function confetti(){sfx('celebrate');if(calm())return;try{navigator.vibrate&&navigator.vibrate([18,40,18])}catch(_){}
@@ -2823,7 +2824,13 @@ fromHash();
   const finish=()=>{if(done)return;done=true;const mn=document.querySelector('main');
     if(mn&&!calm()){ui.enterT=Date.now();renderDyn();mn.classList.remove('jl-enter');void mn.offsetWidth;mn.classList.add('jl-enter');setTimeout(()=>mn.classList.remove('jl-enter'),750);requestAnimationFrame(animateEnter)}
     setTimeout(()=>sp.remove(),400)};
-  sp.addEventListener('click',()=>{sp.classList.add('skip');finish()});
+  // sonido y vibración al dibujarse el tic (solo si el navegador lo permite sin tocar antes)
+  let rang=false;const ring=force=>{if(rang)return;try{if(!sfxOn()&&S.config.haptic===false)return;const c=sfxOn()?actx():null;
+      const go=()=>{if(rang)return;rang=true;sfx('logo')};
+      if(force||!c){if(force)go();else{rang=true;haptic('logo')}return}
+      if(c.state==='running')go();else{const p=c.resume();Promise.race([p,new Promise(r=>setTimeout(r,120))]).then(()=>{if(c.state==='running')go();else{rang=true;haptic('logo')}}).catch(()=>{})}}catch(_){}};
+  if(!calm())setTimeout(()=>ring(false),340);
+  sp.addEventListener('click',()=>{ring(true);sp.classList.add('skip');finish()});
   setTimeout(finish,calm()?600:1500)})();
 connect();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
