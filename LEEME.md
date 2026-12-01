@@ -1,6 +1,6 @@
-# JuinLoks · guía de instalación
+# Astren · guía de instalación
 
-JuinLoks es una app web que se instala en el iPhone, el iPad y el Mac. Se sincroniza entre todos tus dispositivos y funciona aunque no tengas conexión.
+Astren es una app web que se instala en el iPhone, el iPad y el Mac. Se sincroniza entre todos tus dispositivos y funciona aunque no tengas conexión.
 
 Necesitas dos cuentas gratuitas:
 - **Supabase**: guarda tus datos.
@@ -15,7 +15,7 @@ Todo se hace desde el navegador y lleva unos 15 minutos.
 1. Entra en **supabase.com** y pulsa **Start your project**. Puedes registrarte con tu cuenta de GitHub.
 2. Pulsa **New project**:
    - **Name:** `juinloks`
-   - **Database Password:** inventa una y guárdala. JuinLoks no la necesita.
+   - **Database Password:** inventa una y guárdala. Astren no la necesita.
    - **Region:** la más cercana a ti.
    - Pulsa **Create new project** y espera 1 o 2 minutos.
 3. En el menú de la izquierda, abre **SQL Editor** y pulsa **New query**.
@@ -38,7 +38,7 @@ Todo se hace desde el navegador y lleva unos 15 minutos.
 6. Abre **Settings → Pages**. En **Source** elige **Deploy from a branch**, y en **Branch** elige `main` y `/ (root)`. Pulsa **Save**.
 7. Espera 1 o 2 minutos y recarga la página. Arriba aparece tu dirección, por ejemplo `https://tu-usuario.github.io/juinloks/`.
 
-## Paso 3 · Crear tu cuenta en JuinLoks
+## Paso 3 · Crear tu cuenta en Astren
 
 1. Abre tu dirección, escribe tu correo y una contraseña, y pulsa **Crear cuenta**.
 2. **Recomendado:** vuelve a Supabase y, en **Authentication → Sign In / Providers**, desactiva **"Allow new users to sign up"**. Así nadie más puede crear cuentas en tu proyecto. Tus datos ya son privados en cualquier caso: cada usuario solo puede leer los suyos.
@@ -82,6 +82,6 @@ Sube a GitHub el nuevo `index.html` y sustituye el anterior. **No reemplaces `co
 Para que tus tareas y hábitos con hora aparezcan solos en el Calendario de Apple:
 
 1. En Supabase, abre **SQL Editor → New query**, pega el contenido de `calendario.sql` y pulsa **Run**. Solo una vez.
-2. En JuinLoks, ve a **Tareas → Calendario de Apple → Crear enlace de suscripción** y pulsa **Suscribirme en Calendario de Apple**.
+2. En Astren, ve a **Tareas → Calendario de Apple → Crear enlace de suscripción** y pulsa **Suscribirme en Calendario de Apple**.
 
-El calendario «JuinLoks» se actualiza solo. Funciona en un sentido: los cambios se hacen en JuinLoks.
+El calendario «Astren» se actualiza solo. Funciona en un sentido: los cambios se hacen en Astren.

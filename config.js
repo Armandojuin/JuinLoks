@@ -1,4 +1,4 @@
-// JuinLoks · conexión con tu base de datos de Supabase.
+// Astren (antes JuinLoks) · conexión con tu base de datos de Supabase.
 // Sustituye los dos valores entre comillas por los de tu proyecto
 // (Supabase → Project Settings → API). Deja las comillas.
 window.JUINLOKS_CONFIG = {

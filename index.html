@@ -12,16 +12,17 @@ var TB={negro:"#000000",grafito:"#18181b",noche:"#0a0f1c",blanco:"#eef0f4",papel
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JuinLoks">
+<meta name="apple-mobile-web-app-title" content="Astren">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
 <style>html{background:#000}html[data-mode="light"]{background:#eef0f4}body{margin:0;background:transparent}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>JuinLoks</title>
+<title>Astren</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -710,23 +711,29 @@ body.n-full-note .n-tb{justify-content:center}
 .splash-in{display:grid;justify-items:center;gap:20px;animation:jlSpZoom .38s cubic-bezier(.4,0,.2,1) 1.5s forwards}
 .splash.skip .splash-in{animation:jlSpZoom .3s ease forwards}
 .splash svg{width:min(44vw,200px);height:auto;overflow:visible;animation:jlSpGlow .7s ease .5s both}
-.sp-j{fill:var(--ink);transform-box:fill-box;transform-origin:50% 60%;animation:jlSpJ .45s cubic-bezier(.2,.9,.3,1.25) both}
-.sp-chk{stroke-dasharray:100;stroke-dashoffset:100;animation:jlSpDraw .36s cubic-bezier(.65,0,.25,1) .28s forwards}
 .sp-word{display:flex;overflow:hidden;font:700 clamp(2.1rem,9vw,3rem)/1.15 var(--f-display);letter-spacing:-.045em;color:var(--ink)}
-.sp-word span,.sp-word b{display:inline-block;animation:jlSpWord .4s var(--e-out) .5s both}
-.sp-word b{color:var(--accent);animation-delay:.58s}
+.sp-word span{display:inline-block;animation:jlSpWord .45s var(--e-out) .55s both}
 .sp-tag{margin-top:-10px;font:500 clamp(1rem,4.4vw,1.25rem)/1.3 var(--f-body);color:var(--muted);letter-spacing:.01em;animation:jlSpTag .5s var(--e-out) .78s both}
 @keyframes jlSpTag{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
-@keyframes jlSpJ{from{opacity:0;transform:translateY(22px) scale(.82)}}
 @keyframes jlSpDraw{to{stroke-dashoffset:0}}
+.am-dots{fill:var(--ink)}.am-star{fill:var(--amg)}.am-glow{opacity:0}
+[data-mode="dark"] .am-star{fill:#fff}[data-mode="dark"] .am-glow{opacity:1}
+.sp-mark .am-hz,.sp-mark .am-pt{stroke-dasharray:100;stroke-dashoffset:100}
+.sp-mark .am-hz{animation:jlSpDraw .5s cubic-bezier(.65,0,.25,1) forwards}
+.sp-mark .am-pt{animation:jlSpDraw .42s cubic-bezier(.65,0,.25,1) .12s forwards}
+.sp-mark .am-dots circle{transform-box:fill-box;transform-origin:center;animation:jlSpPop .3s cubic-bezier(.2,.9,.3,1.5) both}
+.sp-mark .am-dots circle:nth-child(1){animation-delay:.14s}.sp-mark .am-dots circle:nth-child(2){animation-delay:.24s}.sp-mark .am-dots circle:nth-child(3){animation-delay:.32s}
+.sp-mark .am-star{transform-box:fill-box;transform-origin:center;animation:jlSpStar .5s cubic-bezier(.2,.9,.3,1.3) .4s both}
+.sp-mark .am-glow{transform-box:fill-box;transform-origin:center;animation:jlSpPop .6s ease .45s both}
+@keyframes jlSpPop{from{opacity:0;transform:scale(0)}}
+@keyframes jlSpStar{from{opacity:0;transform:scale(0) rotate(-90deg)}}
 @keyframes jlSpGlow{0%{filter:none}45%{filter:drop-shadow(0 0 26px var(--glow))}100%{filter:drop-shadow(0 0 10px var(--glow-soft))}}
 @keyframes jlSpWord{from{opacity:0;transform:translateY(105%)}}
 @keyframes jlSpZoom{to{transform:scale(1.12);filter:blur(3px)}}
 @keyframes jlSpOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){
   .splash{animation:jlSpOut .4s ease .7s forwards}
-  .splash-in,.splash svg,.sp-j,.sp-word span,.sp-word b,.sp-tag{animation:none}
-  .sp-chk{animation:none;stroke-dashoffset:0}
+  .splash-in,.splash svg,.sp-mark *,.sp-word span,.sp-tag{animation:none!important;stroke-dashoffset:0!important}
 }
 .svol{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.svol label{font-size:.9rem;font-weight:600}.svol input{flex:1;min-width:140px;accent-color:var(--accent);padding:0;border:0;background:transparent}
 /* ---------- calendario ---------- */
@@ -1125,13 +1132,8 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-in">
-    <svg viewBox="10 10 90 80"><defs>
-      <linearGradient id="gS" x1="92" y1="28" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 55%,#ffffff)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>
-      <mask id="mS" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="110"><rect x="0" y="0" width="110" height="110" fill="#fff"/><path class="sp-chk" d="M55 47 L67 59 L92 32" pathLength="100" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="miter"/></mask></defs>
-      <path class="sp-j" d="M54 14 H64 V58 A26 26 0 0 1 12 58 H30 A8 8 0 0 0 46 58 V22 A8 8 0 0 1 54 14 Z" mask="url(#mS)"/>
-      <path class="sp-chk" d="M55 47 L67 59 L92 32" pathLength="100" fill="none" stroke="url(#gS)" stroke-width="14" stroke-linecap="round" stroke-linejoin="miter"/>
-    </svg>
-    <div class="sp-word"><span>Juin</span><b>Loks</b></div>
+    <svg class="sp-mark" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gS)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gS)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rS)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gS)"/></svg>
+    <div class="sp-word"><span>Astren</span></div>
     <div class="sp-tag">Tu vida, en orden.</div>
   </div>
 </div>
@@ -1139,7 +1141,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 <div class="wrap">
   <header class="top">
     <div class="ttl"><div class="date" id="todayLabel"></div><h1 id="ptitle">Hoy</h1></div>
-    <div class="hdr-r"><div class="hdr-top"><button class="thbtn" id="thbtn" data-act="themeCycle" aria-label="Cambiar entre modo claro y oscuro"></button><span class="brand mini"><svg class="lmark" aria-hidden="true" viewBox="10 10 90 80"><defs>  <linearGradient id="gH" x1="92" y1="28" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 55%,#ffffff)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>  <mask id="mH" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><path d="M55 47 L67 59 L92 32" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="miter"/></mask>  </defs>  <g transform="translate(0 0) scale(1)">    <path d="M54 14 H64 V58 A26 26 0 0 1 12 58 H30 A8 8 0 0 0 46 58 V22 A8 8 0 0 1 54 14 Z" style="fill:var(--ink)" mask="url(#mH)"/>    <path d="M55 47 L67 59 L92 32" fill="none" stroke="url(#gH)" stroke-width="14" stroke-linecap="round" stroke-linejoin="miter"/>  </g></svg><span>Juin<b>Loks</b></span></span></div><div class="sync" id="sync"></div></div><button class="avbtn" id="avbtn" data-route="ajustes" aria-label="Ajustes" title="Ajustes"></button>
+    <div class="hdr-r"><div class="hdr-top"><button class="thbtn" id="thbtn" data-act="themeCycle" aria-label="Cambiar entre modo claro y oscuro"></button><span class="brand mini"><svg class="lmark" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gH" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gH)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gH)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rH)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gH)"/></svg><span>Astren</span></span></div><div class="sync" id="sync"></div></div><button class="avbtn" id="avbtn" data-route="ajustes" aria-label="Ajustes" title="Ajustes"></button>
   </header>
   <nav class="tabs" id="tabs" aria-label="Secciones">
     <button data-route="resumen" data-ico="hoy"><span class="bl">Hoy</span></button>
@@ -1176,7 +1178,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 <div class="sheet-bg" id="sheet" hidden><section class="sheet" role="dialog" aria-modal="true" aria-label="Añadir"><div class="grab" aria-hidden="true"></div><div id="sheetBody"></div></section></div>
 <div class="toast" id="toast" hidden></div>
 <div class="auth" id="auth" hidden><div class="authbox panel">
-  <div class="authlogo"><svg class="lmark big" aria-hidden="true" viewBox="10 10 90 80"><defs>  <linearGradient id="gA" x1="92" y1="28" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 55%,#ffffff)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>  <mask id="mA" maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120"><rect x="-10" y="-10" width="120" height="120" fill="#fff"/><path d="M55 47 L67 59 L92 32" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" stroke-linejoin="miter"/></mask>  </defs>  <g transform="translate(0 0) scale(1)">    <path d="M54 14 H64 V58 A26 26 0 0 1 12 58 H30 A8 8 0 0 0 46 58 V22 A8 8 0 0 1 54 14 Z" style="fill:var(--ink)" mask="url(#mA)"/>    <path d="M55 47 L67 59 L92 32" fill="none" stroke="url(#gA)" stroke-width="14" stroke-linecap="round" stroke-linejoin="miter"/>  </g></svg><h1 class="brand" style="text-align:center;margin:0">Juin<b>Loks</b></h1></div>
+  <div class="authlogo"><svg class="lmark big" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rA" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gA)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gA)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rA)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gA)"/></svg><h1 class="brand" style="text-align:center;margin:0">Astren</h1></div>
   <div id="authSetup" hidden><p style="margin:0">Falta conectar tu base de datos. Abre el archivo <code>config.js</code> y escribe la URL y la clave pública de tu proyecto de Supabase, como explica la guía.</p></div>
   <form id="authForm" class="f" style="grid-template-columns:1fr" novalidate>
     <p class="muted" style="margin:0">Entra con tu cuenta para sincronizar tus datos entre dispositivos.</p>
@@ -1555,7 +1557,7 @@ function perfectDays(p){return elapsedOf(p).filter(d=>{const on=habitsOn(d);retu
 function perfectBanner(){const t=today(),hs=habitsOn(t);if(!hs.length||!hs.every(h=>doneOn(t,h.id)))return '';
   const n=perfectDays(periodAt(t,'mes'));
   return `<div class="perfect" role="status">${svg(IC.spark)}<div><strong>¡Día perfecto!</strong><span>Has completado ${hs.length===1?'tu hábito':`tus ${hs.length} hábitos`} de hoy. ${n>1?`Llevas ${n} días perfectos este mes.`:'Es tu primer día perfecto del mes.'}</span></div></div>`}
-function welcome(){return `<div class="panel welcome"><div class="hd"><h2>Bienvenido a JuinLoks</h2></div>
+function welcome(){return `<div class="panel welcome"><div class="hd"><h2>Bienvenido a Astren</h2></div>
   <p class="muted" style="margin:0">Empieza por estas tres cosas. Tardarás un minuto.</p>
   <div class="wsteps"><a class="wstep" href="#habitos">${svg(IC.habitos)}<span><strong>Crea tu primer hábito</strong><span>Algo pequeño que quieras hacer cada día</span></span></a>
   <button class="wstep" data-act="sheet" data-k="tarea">${svg(IC.tareas)}<span><strong>Apunta una tarea</strong><span>Lo que tienes que hacer hoy</span></span></button>
@@ -1720,17 +1722,17 @@ const icsStamp=()=>new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,
 function icsTask(r,alarm){if(!r.date)return '';const m=toMin(r.time),L=['BEGIN:VEVENT','UID:jl-task-'+r.id+'@juinloks','DTSTAMP:'+icsStamp(),'SUMMARY:'+icsEsc((r.done?'✓ ':'')+r.title)];{const tt=ttype(r);if(tt)L.push('CATEGORIES:'+icsEsc(tt[1]))}
   if(m===null){const e=addDays(r.date,1).replace(/-/g,'');L.push('DTSTART;VALUE=DATE:'+r.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+e)}
   else L.push('DTSTART:'+icsLocal(r.date,m),'DTEND:'+icsLocal(r.date,m+(+r.dur||60)));
-  L.push('DESCRIPTION:'+icsEsc('Tarea de JuinLoks'));if(alarm&&m!==null&&!r.done)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.title),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
+  L.push('DESCRIPTION:'+icsEsc('Tarea de Astren'));if(alarm&&m!==null&&!r.done)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.title),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
 function icsHabit(h,alarm){const m=toMin(h.time);if(m===null)return '';const ds=habitDays(h);let d=today();for(let i=0;i<7&&!ds.includes(parse(d).getDay());i++)d=addDays(d,1);
   const rule=ds.length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+ds.map(x=>BYDAY[x]).join(',');
-  const L=['BEGIN:VEVENT','UID:jl-habit-'+h.id+'@juinloks','DTSTAMP:'+icsStamp(),'SUMMARY:'+icsEsc(h.name),'DTSTART:'+icsLocal(d,m),'DTEND:'+icsLocal(d,m+(+h.dur||30)),rule,'DESCRIPTION:'+icsEsc('Hábito de JuinLoks')];
+  const L=['BEGIN:VEVENT','UID:jl-habit-'+h.id+'@juinloks','DTSTAMP:'+icsStamp(),'SUMMARY:'+icsEsc(h.name),'DTSTART:'+icsLocal(d,m),'DTEND:'+icsLocal(d,m+(+h.dur||30)),rule,'DESCRIPTION:'+icsEsc('Hábito de Astren')];
   if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(h.name),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
-function icsCal(evs){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JuinLoks//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:JuinLoks',...evs.filter(Boolean),'END:VCALENDAR'].join('\r\n')+'\r\n'}
+function icsCal(evs){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Astren//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Astren',...evs.filter(Boolean),'END:VCALENDAR'].join('\r\n')+'\r\n'}
 function downloadICS(name,text){try{const blob=new Blob([text],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);toast('Abre el archivo para añadirlo a tu calendario')}catch(e){toast('No se pudo crear el archivo de calendario')}}
 function exportAll(){const t=today(),evs=[...habitsSorted().filter(h=>h.time).map(h=>icsHabit(h,true)),...vals('tasks').filter(r=>r.date&&r.date>=t&&!r.done).map(r=>icsTask(r,true))];
-  if(!evs.length){toast('Pon hora a algún hábito o tarea para poder exportarlo');return}downloadICS('juinloks.ics',icsCal(evs))}
+  if(!evs.length){toast('Pon hora a algún hábito o tarea para poder exportarlo');return}downloadICS('astren.ics',icsCal(evs))}
 
-/* ---------- suscripción automática (una vía: JuinLoks → Calendario de Apple) ---------- */
+/* ---------- suscripción automática (una vía: Astren → Calendario de Apple) ---------- */
 async function feedLink(){if(!sb||!user||!window.JL_SB)throw new Error('Inicia sesión primero');
   const {data,error}=await sb.from('calendar_feeds').select('token').eq('user_id',user.id).maybeSingle();if(error)throw error;
   let tok=data&&data.token;if(!tok){tok=[...crypto.getRandomValues(new Uint8Array(20))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -1742,7 +1744,7 @@ async function makeFeed(){const box=document.getElementById('feedBox');if(!box)r
       chk=r.ok&&tx.startsWith('BEGIN:VCALENDAR')?`<p class="feed-ok">${svg(IC.check)}Calendario comprobado: ${n} ${n===1?'evento':'eventos'}${n?'':'. Pon hora a tus hábitos o fecha a tus tareas para que aparezcan'}.</p>`:`<p class="feed-err">El enlace se creó, pero el calendario no responde con el formato correcto (${r.status}). Avisa a Claude con este mensaje.</p>`}catch(_){chk='<p class="muted" style="margin:0">No se pudo comprobar el calendario ahora mismo (¿sin conexión?).</p>'}
     box.innerHTML=chk+`<a class="btn big" href="${esc(web)}">${svg(IC.cal)}Suscribirme en Calendario de Apple</a>
     <div class="feed-l"><input id="feedUrl" readonly value="${esc(link)}" aria-label="Enlace del calendario"><button class="btn sm ghost" data-act="feedCopy">Copiar</button></div>
-    <p class="muted" style="margin:0;font-size:.85rem">En el Mac: Calendario → Archivo → Nueva suscripción a calendario → pega el enlace. El calendario «JuinLoks» se actualiza solo. Puedes cambiar cada cuánto en sus ajustes.</p>`}
+    <p class="muted" style="margin:0;font-size:.85rem">En el Mac: Calendario → Archivo → Nueva suscripción a calendario → pega el enlace. El calendario «Astren» se actualiza solo. Puedes cambiar cada cuánto en sus ajustes.</p>`}
   catch(e){const m=(e&&(e.message||e.code))||'';box.innerHTML=/calendar_feeds|PGRST205|relation|does not exist/i.test(m+(e&&e.code||''))?
     `<p class="feed-err">Falta un paso único en Supabase: ejecutar el archivo <code>calendario.sql</code> en el SQL Editor (está en tu repositorio). Después vuelve a pulsar el botón.</p><button class="btn sm" data-act="makeFeed">Reintentar</button>`:
     `<p class="feed-err">No se pudo crear el enlace: ${esc(m)}</p><button class="btn sm" data-act="makeFeed">Reintentar</button>`}}
@@ -1822,7 +1824,7 @@ const ONB_IDEAS=['Leer 10 páginas','Beber 2 L de agua','Meditar 5 min','Hacer e
 function onboard(){if(document.getElementById('onb'))return;ui.onb={step:0,habit:''};const el=document.createElement('div');el.id='onb';el.className='onb';document.body.appendChild(el);onbRender();sfx('open')}
 function onbRender(dir=1){const el=document.getElementById('onb');if(!el)return;const st=ui.onb.step;let cur=(S.config.accent||DEF_ACCENT).toLowerCase();
   const pages=[
-   `<div class="onb-art"><svg viewBox="10 10 90 80"><defs><linearGradient id="gO" x1="92" y1="28" x2="56" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><mask id="mO" maskUnits="userSpaceOnUse" x="0" y="0" width="110" height="110"><rect width="110" height="110" fill="#fff"/><path d="M55 47 L67 59 L92 32" fill="none" stroke="#000" stroke-width="22" stroke-linecap="round"/></mask></defs><path d="M54 14 H64 V58 A26 26 0 0 1 12 58 H30 A8 8 0 0 0 46 58 V22 A8 8 0 0 1 54 14 Z" fill="var(--ink)" mask="url(#mO)"/><path d="M55 47 L67 59 L92 32" fill="none" stroke="url(#gO)" stroke-width="14" stroke-linecap="round"/></svg></div>
+   `<div class="onb-art"><svg class="" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gO" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rO" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gO)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gO)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rO)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gO)"/></svg></div>
     <h2>Tu vida, en orden</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
    `<h2>Elige tu estilo</h2><p>Puedes cambiarlo cuando quieras en Ajustes.</p>
     <div class="themeseg aj-th" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button data-act="theme" data-t="${k}" aria-pressed="${curTheme()===k}">${svg(k==='auto'?IC.autoT:k==='light'?IC.sun:IC.moonS)}${l}</button>`).join('')}</div>
@@ -2119,7 +2121,7 @@ const SHEETS={
     <button class="btn big" type="submit">Guardar cambios</button>
     <div class="sh-btns"><button type="button" class="btn ghost" data-act="mDel">Borrar</button></div></form>`},
   apple:()=>`<div class="sh-hd"><h2>Calendario de Apple</h2>${closeBtn()}</div>
-    <section class="ap-opt"><h3>${svg(IC.cal)}Suscripción automática</h3><p class="muted">Tus tareas con fecha y tus hábitos con hora aparecen en un calendario «JuinLoks» en el iPhone y en el Mac, y se actualizan solos. Funciona en un sentido: los cambios se hacen en JuinLoks.</p><div id="feedBox" class="feed-box"><button class="btn" data-act="makeFeed">Crear enlace de suscripción</button></div></section>
+    <section class="ap-opt"><h3>${svg(IC.cal)}Suscripción automática</h3><p class="muted">Tus tareas con fecha y tus hábitos con hora aparecen en un calendario «Astren» en el iPhone y en el Mac, y se actualizan solos. Funciona en un sentido: los cambios se hacen en Astren.</p><div id="feedBox" class="feed-box"><button class="btn" data-act="makeFeed">Crear enlace de suscripción</button></div></section>
     <section class="ap-opt"><h3>${svg(IC.plus)}Añadir ahora</h3><p class="muted">Manda tus hábitos con hora y tus próximas tareas como eventos, con un aviso 10 minutos antes. Si luego los cambias, vuelve a añadirlos.</p><button class="btn ghost" data-act="icsAll">Añadir todo al Calendario</button></section>`
 };
 const closeBtn=()=>`<button class="sh-x" data-act="closeSheet" aria-label="Cerrar">${svg(IC.x)}</button>`;
@@ -2583,7 +2585,7 @@ dyn(){let cur=(S.config.accent||DEF_ACCENT).toLowerCase();if(cur==='#0a0a0a')cur
     ${pend?`<div class="notice" style="margin:0"><span>Esta copia tiene <strong>${pend._n} registros</strong>. Importarla <strong>reemplazará</strong> todos tus datos actuales.</span><button class="btn sm" data-act="impOk">Reemplazar mis datos</button><button class="btn sm ghost" data-act="impCancel">Cancelar</button></div>`:''}
   </section>
   </div>
-  <p class="aj-foot">JuinLoks · hecho a tu medida</p>`}};
+  <p class="aj-foot">Astren · Tu vida, en orden.</p>`}};
 const THEMES=[['auto','Automático'],['light','Claro'],['dark','Oscuro']];
 IC.sync='<path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5"/>';
 IC.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';
@@ -2671,7 +2673,7 @@ function go(r){
   const par={sueno:'habitos',semana:'resumen',mas:'resumen'}[r]||r;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.route===par?'page':'false'));
   if(MORE.includes(r)){ui.lastMore=r;lsSet('jl-more',r)}
-  document.getElementById('ptitle').textContent=TITLES[r]||'';{const mb=document.getElementById('mbTitle');if(mb)mb.textContent=TITLES[r]||''}document.title=(TITLES[r]?TITLES[r]+' · ':'')+'JuinLoks';
+  document.getElementById('ptitle').textContent=TITLES[r]||'';{const mb=document.getElementById('mbTitle');if(mb)mb.textContent=TITLES[r]||''}document.title=(TITLES[r]?TITLES[r]+' · ':'')+'Astren';
   document.querySelectorAll('#bnav [data-route]').forEach(b=>{const on=b.dataset.route===par;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const sn=document.getElementById('subnav');sn.hidden=true;sn.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-current',b.dataset.route===r?'page':'false'));
   if(ui.sheet)closeSheet();
@@ -2803,7 +2805,7 @@ document.addEventListener('click',e=>{
   else if(a==='syncNow'){pull().then(flush);toast('Sincronizando…')}
   else if(a==='logout'){if(ui.armed==='logout'){ui.armed=null;signOut()}else{ui.armed='logout';renderDyn();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;renderDyn()},4000)}}
   else if(a==='signup'){authSubmit('signup')}
-  else if(a==='export'){const blob=new Blob([JSON.stringify({app:'JuinLoks',version:1,exported:new Date().toISOString(),data:S},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=`juinloks-copia-${today()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),2000);lsSet('jl-lastexport',today());renderDyn();toast('Copia descargada')}
+  else if(a==='export'){const blob=new Blob([JSON.stringify({app:'Astren',version:1,exported:new Date().toISOString(),data:S},null,2)],{type:'application/json'});const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=`astren-copia-${today()}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),2000);lsSet('jl-lastexport',today());renderDyn();toast('Copia descargada')}
   else if(a==='impOk'){const d=ui.pending;COLS.forEach(c=>{const nw=d[c]&&typeof d[c]==='object'?d[c]:{};Object.keys(S[c]).forEach(id=>{if(!(id in nw))enqueue(c,id,{},true)});S[c]=nw;Object.entries(nw).forEach(([id,v])=>enqueue(c,id,v,false))});S.config=d.config&&typeof d.config==='object'?d.config:{};enqueue('config','main',S.config,false);ui.pending=null;save();renderDyn();const f=document.querySelector('form[data-form="settings"]');if(f){document.activeElement&&document.activeElement.blur();fillSettings()}toast('Copia importada')}
   else if(a==='impCancel'){ui.pending=null;renderDyn()}
   else if(a==='accent'){saveAccent(b.dataset.c)}
@@ -2829,7 +2831,7 @@ document.addEventListener('change',e=>{const tk=e.target.dataset&&e.target.datas
   const ck=e.target.dataset&&e.target.dataset.cfg;if(ck){let v=e.target.value.trim();if(ck==='budget')v=Math.max(0,Math.round(+v||0));else if(ck==='currency'){if(!v)return;v=v.slice(0,4)}put('config','main',{...S.config,[ck]:v,curV:2});toast('Guardado');return}
   if(e.target.id==='svol'){const v=+e.target.value;lsSet('jl-svol',String(v));put('config','main',{...S.config,soundVol:v});sfx('check');return}
   if(e.target.id==='c-accent'){saveAccent(e.target.value.toLowerCase());return}
-  if(e.target.id==='imp'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const d=o.data||o;if(!d||typeof d!=='object'||!COLS.some(k=>d[k]&&typeof d[k]==='object'))throw 0;d._n=COLS.reduce((a,k)=>a+Object.keys(d[k]||{}).length,0);ui.pending=d;renderDyn()}catch(err){toast('Ese archivo no es una copia de JuinLoks')}};r.readAsText(e.target.files[0]);e.target.value=''}});
+  if(e.target.id==='imp'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);const d=o.data||o;if(!d||typeof d!=='object'||!COLS.some(k=>d[k]&&typeof d[k]==='object'))throw 0;d._n=COLS.reduce((a,k)=>a+Object.keys(d[k]||{}).length,0);ui.pending=d;renderDyn()}catch(err){toast('Ese archivo no es una copia de Astren')}};r.readAsText(e.target.files[0]);e.target.value=''}});
 function showDate(d){if(!inP(d,P())){ui.anchor=d;renderDyn()}}
 document.addEventListener('submit',e=>{
   setTimeout(()=>{if(e.target.closest&&e.target.closest('#sheet')&&ui.sheet&&e.defaultPrevented)closeSheet()},0);
@@ -2975,7 +2977,7 @@ fromHash();
       const go=()=>{if(rang)return;rang=true;sfx('logo')};
       if(force||!c){if(force)go();else{rang=true;haptic('logo')}return}
       if(c.state==='running')go();else{const p=c.resume();Promise.race([p,new Promise(r=>setTimeout(r,120))]).then(()=>{if(c.state==='running')go();else{rang=true;haptic('logo')}}).catch(()=>{})}}catch(_){}};
-  if(!calm())setTimeout(()=>ring(false),340);
+  if(!calm())setTimeout(()=>ring(false),430);
   sp.addEventListener('click',()=>{ring(true);sp.classList.add('skip');finish()});
   setTimeout(finish,calm()?600:1500)})();
 connect();

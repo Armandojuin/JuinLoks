@@ -1,9 +1,9 @@
-// JuinLoks · permite abrir la app sin conexión y la actualiza en segundo plano.
-const CACHE = 'juinloks-v4';
+// Astren · permite abrir la app sin conexión y la actualiza en segundo plano.
+const CACHE = 'astren-v5';
 const SHELL = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './vendor/supabase.js',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
+  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon.svg'
 ];
 
 self.addEventListener('install', e => {
