@@ -1134,7 +1134,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
   <div class="splash-in">
     <svg class="sp-mark" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gS)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gS)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rS)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gS)"/></svg>
     <div class="sp-word"><span>Astren</span></div>
-    <div class="sp-tag">Tu vida, en orden.</div>
+    <div class="sp-tag">Haz que tu día brille.</div>
   </div>
 </div>
 <div class="minibar" id="minibar" aria-hidden="true"><span id="mbTitle">Hoy</span></div>
@@ -1825,7 +1825,7 @@ function onboard(){if(document.getElementById('onb'))return;ui.onb={step:0,habit
 function onbRender(dir=1){const el=document.getElementById('onb');if(!el)return;const st=ui.onb.step;let cur=(S.config.accent||DEF_ACCENT).toLowerCase();
   const pages=[
    `<div class="onb-art"><svg class="" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gO" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient><radialGradient id="rO" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gO)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gO)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rO)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gO)"/></svg></div>
-    <h2>Tu vida, en orden</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
+    <h2>Haz que tu día brille</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
    `<h2>Elige tu estilo</h2><p>Puedes cambiarlo cuando quieras en Ajustes.</p>
     <div class="themeseg aj-th" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button data-act="theme" data-t="${k}" aria-pressed="${curTheme()===k}">${svg(k==='auto'?IC.autoT:k==='light'?IC.sun:IC.moonS)}${l}</button>`).join('')}</div>
     <div class="lbl">Color de los detalles</div><div class="swatches onb-sw">${ACCENTS.map(([n,c])=>`<button class="sw ${cur===c?'on':''}" style="background:${c}" data-act="onbAccent" data-c="${c}" aria-label="${n}"></button>`).join('')}</div>
@@ -2585,7 +2585,7 @@ dyn(){let cur=(S.config.accent||DEF_ACCENT).toLowerCase();if(cur==='#0a0a0a')cur
     ${pend?`<div class="notice" style="margin:0"><span>Esta copia tiene <strong>${pend._n} registros</strong>. Importarla <strong>reemplazará</strong> todos tus datos actuales.</span><button class="btn sm" data-act="impOk">Reemplazar mis datos</button><button class="btn sm ghost" data-act="impCancel">Cancelar</button></div>`:''}
   </section>
   </div>
-  <p class="aj-foot">Astren · Tu vida, en orden.</p>`}};
+  <p class="aj-foot">Astren · Haz que tu día brille.</p>`}};
 const THEMES=[['auto','Automático'],['light','Claro'],['dark','Oscuro']];
 IC.sync='<path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5"/>';
 IC.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';
