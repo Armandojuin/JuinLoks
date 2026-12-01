@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astren · animación del logo</title>
+<style>
+@font-face{font-family:Geist;src:url(https://cdn.jsdelivr.net/npm/geist@1.3.1/dist/fonts/geist-sans/Geist-Variable.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{background:#050507}
+body{font-family:Geist,system-ui,sans-serif;color:#e8ecf5;display:flex;justify-content:center}
+#stage{position:relative;width:1080px;height:var(--h,1080px);overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#0d1224 0%,#050507 62%)}
+#iconWrap{position:absolute;left:50%;top:var(--iconTop,170px);width:600px;height:600px;margin-left:-300px}
+#iconWrap svg{width:100%;height:100%;filter:drop-shadow(0 30px 60px rgba(0,0,0,.6))}
+#word{position:absolute;left:0;right:0;top:var(--wordTop,760px);display:flex;flex-direction:column;align-items:center;opacity:0}
+#word img{height:120px}
+#lema{font-size:40px;color:#9aa3b8;margin-top:22px;letter-spacing:-.01em}
+svg *{transform-box:fill-box;transform-origin:center}
+</style></head><body>
+<div id="stage">
+ <div id="iconWrap"><svg viewBox="0 0 1024 1024">
+  <defs>
+   <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#2348ff"/></linearGradient>
+   <radialGradient id="bg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#141a2e"/><stop offset="1" stop-color="#050608"/></radialGradient>
+   <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient>
+   <clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)"><rect width="1024" height="1024" fill="url(#bg)"/>
+   <ellipse id="hglow" cx="512" cy="760" rx="420" ry="210" fill="url(#glow)"/>
+   <g id="planet"><circle cx="512" cy="1420" r="660" fill="#05070d"/><circle cx="512" cy="1420" r="660" fill="none" stroke="url(#g)" stroke-width="18"/></g></g>
+  <path id="path" pathLength="1" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#g)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1 1;stroke-dashoffset:1"/>
+  <circle class="dot" cx="250" cy="720" r="18" fill="#fff"/><circle class="dot" cx="370" cy="600" r="20" fill="#fff"/><circle class="dot" cx="470" cy="640" r="22" fill="#fff"/>
+  <circle id="sglow" cx="660" cy="350" r="190" fill="url(#glow)"/>
+  <path id="star" d="M660 210 Q670.5 339.5 800 350 Q670.5 360.5 660 490 Q649.5 360.5 520 350 Q649.5 339.5 660 210Z" fill="#fff"/>
+ </svg></div>
+ <div id="word"><img src="./astren-nombre-oscuro.svg" alt="Astren"><div id="lema">Tu vida, en orden.</div></div>
+</div>
+<script>
+const vertical=location.hash.includes('vt');
+const st=document.getElementById('stage').style;
+if(vertical){st.setProperty('--h','1920px');st.setProperty('--iconTop','630px');st.setProperty('--wordTop','1250px');}
+const T=7000, anims=[];
+const A=(el,kf,o)=>anims.push(el.animate(kf,Object.assign({fill:'both',easing:'cubic-bezier(.22,.8,.2,1)'},o)));
+const q=s=>document.querySelector(s);
+const pop=[{transform:'scale(0) rotate(-60deg)',opacity:0},{transform:'scale(1.25) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}];
+const dotPop=[{transform:'scale(0)',opacity:0},{transform:'scale(1.5)',opacity:1,offset:.55},{transform:'scale(1)',opacity:1}];
+A(q('#iconWrap'),[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{delay:0,duration:700});
+A(q('#planet'),[{transform:'translateY(260px)'},{transform:'none'}],{delay:200,duration:1000});
+A(q('#hglow'),[{opacity:0},{opacity:1}],{delay:600,duration:1300});
+A(q('#path'),[{strokeDashoffset:1},{strokeDashoffset:0}],{delay:1000,duration:1300,easing:'cubic-bezier(.45,0,.3,1)'});
+[...document.querySelectorAll('.dot')].forEach((d,i)=>A(d,dotPop,{delay:1000+i*350,duration:500}));
+A(q('#sglow'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.3)',offset:.5},{opacity:1,transform:'scale(1)'}],{delay:2200,duration:1100});
+A(q('#star'),pop,{delay:2200,duration:850});
+A(q('#star'),[{transform:'scale(1) rotate(0)'},{transform:'scale(1.14) rotate(12deg)',offset:.45},{transform:'scale(1) rotate(0)'}],{delay:5200,duration:1000,composite:'add'});
+// move icon up & reveal wordmark
+const up=vertical?'translateY(-170px) scale(.78)':'translateY(-95px) scale(.72)';
+A(q('#iconWrap'),[{transform:'none'},{transform:up}],{delay:3500,duration:900,composite:'add'});
+A(q('#word'),[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:vertical?'translateY(-120px)':'translateY(-40px)'}],{delay:3800,duration:900});
+function seek(t){t=((t%T)+T)%T;anims.forEach(a=>{a.pause();a.currentTime=t;});}
+window.seek=seek;window.TOTAL=T;
+if(!location.hash.includes('capture')){const s=performance.now();(function l(n){seek(n-s);requestAnimationFrame(l);})(s);}else seek(0);
+</script>
+</body></html>
