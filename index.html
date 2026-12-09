@@ -465,6 +465,17 @@ html{background:var(--bg)}
 .n-fi:hover{background:color-mix(in srgb,var(--fc) 12%,transparent)}
 .n-fi.on{background:color-mix(in srgb,var(--fc) 22%,transparent);border-color:color-mix(in srgb,var(--fc) 40%,transparent)}
 .n-cnt{font:500 .8rem var(--f-mono);color:var(--muted)}
+.n-fi.sub{padding-left:calc(8px + var(--d)*16px)}.n-fi.sub .n-fic{width:26px;height:26px;border-radius:8px}.n-fi.sub .n-fic .ic{width:14px;height:14px}.n-fi.sub{min-height:40px}
+.n-fk{display:grid;place-items:center;color:var(--muted);transition:transform .2s var(--e-out)}.n-fk .ic{width:14px;height:14px;transform:rotate(180deg)}.n-fk.open{transform:rotate(90deg)}
+.n-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:2px;width:100%;margin-bottom:-6px;font-size:.82rem}
+.n-crumbs button{border:0;background:none;color:var(--accent);font:500 .82rem var(--f-body);padding:4px 2px;cursor:pointer}
+.n-crumbs .n-crs{width:12px;height:12px;color:var(--muted);transform:rotate(180deg)}
+.n-sub{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.n-sf{--fc:var(--accent);display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--fc) 25%,var(--line));background:color-mix(in srgb,var(--fc) 10%,var(--surface));color:var(--ink);text-align:left;cursor:pointer;font:inherit;box-sizing:border-box;min-width:0}
+.n-sf .n-fic{width:30px;height:30px;border-radius:9px}.n-sf .n-fic .ic{width:16px;height:16px}
+.n-sf .n-fn span{display:block;font-size:.74rem}
+.n-sfnew{grid-column:1/-1;border-style:dashed;background:transparent;border-color:var(--line);cursor:text}
+.n-sfnew input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 .9rem var(--f-body);padding:4px 0;outline:none}
 .n-hint{font-size:.82rem;color:var(--muted);margin:6px;line-height:1.45}
 .n-tagside{display:grid;gap:8px;padding:10px 6px}
 .n-tags,.n-tagbar{display:flex;flex-wrap:wrap;gap:6px}
@@ -484,8 +495,8 @@ html{background:var(--bg)}
 .n-rp{font-size:.76rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .n-rd{font-size:.7rem;color:var(--muted);margin-top:auto}
 /* cabecera de carpeta */
-.n-ftitle{display:flex;align-items:center;gap:12px;padding:0 4px}
-.n-ftitle>span:nth-child(2){flex:1;min-width:0;display:grid}
+.n-ftitle{display:flex;align-items:center;gap:12px;padding:0 4px;flex-wrap:wrap}
+.n-ftitle>span:not(.n-fic){flex:1;min-width:0;display:grid}
 .n-ftitle h2{font-size:1.35rem;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n-ftitle .muted{font-size:.8rem}
 .n-ftools.panel{display:grid;gap:12px;padding:14px}
@@ -594,6 +605,7 @@ i.tbt{font-style:italic;font-family:Georgia,serif}
   .n-fi.on{background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 28%,var(--surface)) 0%,color-mix(in srgb,var(--fc) 8%,var(--surface)) 70%)}
   .n-fn span{display:block}
   .n-fi .n-cnt{display:none}
+  .n-fi.sub,.n-fi .n-fk{display:none}
   .n-hint{grid-column:1/-1}
   .n-tagside{display:none}
   .n-newf{margin-top:0}
@@ -2176,8 +2188,15 @@ function guessIcon(name){const n=(name||'').toLowerCase();
   if(/trabajo|empresa|oficina|cliente/.test(n))return 'work';if(/m[uú]sica|canci/.test(n))return 'music';if(/salud|deporte|gym|personal/.test(n))return 'heart';return 'folder'}
 const fColor=f=>f&&FCOLORS.includes(f.color)?f.color:f&&/^#[0-9a-f]{6}$/i.test(f.color||'')?f.color:FCOLORS[Math.abs([...(f&&f.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7))%7];
 const fIcon=f=>FICONS[f&&f.icon]||FICONS[guessIcon(f&&f.name)];
-function createFolder(name){const used=foldersAll().map(f=>f.color),color=FCOLORS.find(c=>!used.includes(c))||FCOLORS[foldersAll().length%7],id=uid();
-  put('folders',id,{name,color,icon:guessIcon(name),created:new Date().toISOString()});return id}
+function createFolder(name,parent){const pf=parent&&S.folders[parent],used=foldersAll().map(f=>f.color),color=pf?fColor(pf):FCOLORS.find(c=>!used.includes(c))||FCOLORS[foldersAll().length%7],id=uid();
+  put('folders',id,{name,color,icon:guessIcon(name),parent:pf?parent:'',created:new Date().toISOString()});return id}
+/* subcarpetas: cada carpeta puede tener «parent»; si apunta a algo que no existe o forma un bucle, cuenta como principal */
+function fPar(id){const seen=new Set([id]);let f=S.folders[id],p=f&&f.parent;const first=p&&S.folders[p]?p:'';while(p&&S.folders[p]){if(seen.has(p))return '';seen.add(p);p=S.folders[p].parent}return first}
+function fAnc(id){const out=[];let p=fPar(id);while(p&&!out.includes(p)){out.unshift(p);p=fPar(p)}return out}
+const fKids=id=>foldersAll().filter(f=>fPar(f.id)===id);
+function fDesc(id){const out=[];const walk=i=>fKids(i).forEach(f=>{if(!out.includes(f.id)&&f.id!==id){out.push(f.id);walk(f.id)}});walk(id);return out}
+const fPath=id=>[...fAnc(id),id].map(folderName).join(' / ');
+function fTreeOrder(){const out=[];const walk=(id,d)=>fKids(id).forEach(f=>{out.push([f,d]);walk(f.id,d+1)});walk('',0);return out}
 
 const NOTE_TAGS={P:1,DIV:1,BR:1,H1:1,H2:1,H3:1,B:1,STRONG:1,I:1,EM:1,U:1,S:1,STRIKE:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,HR:1,TABLE:1,TBODY:1,THEAD:1,TR:1,TD:1,TH:1,SPAN:1,A:1,PRE:1,CODE:1,MARK:1};
 const NOTE_DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,SVG:1,MATH:1,TEMPLATE:1,LINK:1,META:1,FORM:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1,IMG:1,VIDEO:1,AUDIO:1};
@@ -2238,12 +2257,13 @@ function notesShell(){return `<div id="notesApp" class="notes" data-lv="${NT.lev
     <form class="n-newf" data-form="folder"><input id="nf-name" name="name" maxlength="40" placeholder="Nueva carpeta" aria-label="Nombre de la nueva carpeta" autocomplete="off"><button class="btn sm" type="submit" aria-label="Crear carpeta">${svg(IC.plus)}</button></form>
   </aside>
   <section class="n-col n-list" aria-label="Notas">
-    <div class="n-hd"><button class="n-back" data-act="nBack" data-to="folders">${svg(IC.chev)}Carpetas</button><span class="n-spacer"></span>
+    <div class="n-hd"><button class="n-back" id="nBackF" data-act="nBack" data-to="folders">${svg(IC.chev)}Carpetas</button><span class="n-spacer"></span>
       <div class="n-vt" role="group" aria-label="Vista"><button data-act="nView" data-v="grid" aria-label="Galería">${svg(IC.grid)}</button><button data-act="nView" data-v="list" aria-label="Lista">${svg(IC.rows)}</button></div>
       <button class="n-ic" id="nFullApp" data-act="nFull" data-m="app" aria-label="Notas a pantalla completa" title="Notas a pantalla completa">${svg(IC.expand)}</button>
       <button class="n-ic" data-act="nNew" aria-label="Nueva nota" title="Nueva nota">${svg(IC.compose)}</button></div>
     <div class="n-ftitle" id="nFTitle"></div>
     <div id="nFolderTools"></div>
+    <div id="nSub"></div>
     <label class="n-search">${svg(IC.search)}<input id="nq" type="search" placeholder="Buscar" aria-label="Buscar en las notas" autocomplete="off"></label>
     <div class="n-tagbar" id="nTagbar"></div>
     <div id="nNotes" class="n-notes"></div>
@@ -2274,8 +2294,11 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   document.getElementById('nRecentW').hidden=rec.length<2;
   document.getElementById('nRecent').innerHTML=rec.map(n=>{const f=S.folders[n.folder],i=noteInfo(n);return `<button class="n-rec" data-act="nOpen" data-id="${esc(n.id)}" data-f="${esc(f?n.folder:'all')}" style="--fc:${f?fColor(f):'var(--accent)'}"><span class="n-rf"><i></i>${esc(f?f.name:'Notas')}</span><b>${esc(n.title||'Nota nueva')}</b><span class="n-rp">${esc(i.code||i.preview)}</span><span class="n-rd">${noteDate(n.updated)}</span></button>`}).join('');
   // carpetas
-  const fItem=(id,name,count,ic,color)=>`<button class="n-fi${NT.folder===id?' on':''}" data-act="nFolder" data-f="${esc(id)}" style="--fc:${color}"><span class="n-fic${id==='all'?' acc':''}">${svg(ic)}</span><span class="n-fn"><b>${esc(name)}</b><span>${count} ${count===1?'nota':'notas'} · ${last(id)}</span></span><span class="n-cnt">${count}</span></button>`;
-  document.getElementById('nFolders').innerHTML=fItem('all','Todas las notas',all.length,IC.notes,'var(--accent)')+fs.map(f=>fItem(f.id,f.name,all.filter(n=>n.folder===f.id).length,fIcon(f),fColor(f))).join('')+(fs.length&&loose?fItem('none','Sin carpeta',loose,IC.folder,'#8c8c8c'):'')
+  const fItem=(id,name,count,ic,color,d=0,kids=0,open=false)=>`<button class="n-fi${NT.folder===id?' on':''}${d?' sub':''}" data-act="nFolder" data-f="${esc(id)}" style="--fc:${color};--d:${d}"><span class="n-fic${id==='all'?' acc':''}">${svg(ic)}</span><span class="n-fn"><b>${esc(name)}</b><span>${count} ${count===1?'nota':'notas'}${kids?` · ${kids} ${kids===1?'subcarpeta':'subcarpetas'}`:` · ${last(id)}`}</span></span>${kids?`<span class="n-fk${open?' open':''}" aria-hidden="true">${svg(IC.chev)}</span>`:''}<span class="n-cnt">${count}</span></button>`;
+  const openF=new Set([...(S.folders[NT.folder]?fAnc(NT.folder):[]),NT.folder]);
+  const subCnt=id=>{const ids=[id,...fDesc(id)];return all.filter(n=>ids.includes(n.folder)).length};
+  const tree=(id,d)=>fKids(id).map(f=>{const k=fKids(f.id).length;return fItem(f.id,f.name,subCnt(f.id),fIcon(f),fColor(f),d,k,openF.has(f.id))+(k&&openF.has(f.id)?tree(f.id,d+1):'')}).join('');
+  document.getElementById('nFolders').innerHTML=fItem('all','Todas las notas',all.length,IC.notes,'var(--accent)')+tree('',0)+(fs.length&&loose?fItem('none','Sin carpeta',loose,IC.folder,'#8c8c8c'):'')
     +(fs.length?'':'<p class="n-hint">Crea carpetas para ordenar tus notas por temas: «Python», «Inglés», «Libros»… Cada una tendrá su color.</p>');
   const allTags=[...new Set(all.flatMap(n=>noteInfo(n).tags))].sort();
   document.getElementById('nTagSide').innerHTML=allTags.length?`<span class="lbl">Etiquetas</span><div class="n-tags">${allTags.slice(0,20).map(t=>tagChip(t,NT.tag===t,'nTagGo')).join('')}</div>`:'';
@@ -2283,15 +2306,22 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   if(NT.folder!=='all'&&NT.folder!=='none'&&!S.folders[NT.folder])NT.folder='all';
   const cf=S.folders[NT.folder],title=NT.folder==='all'?'Todas las notas':NT.folder==='none'?'Sin carpeta':cf.name;
   const inF=notesInFolder(),words=inF.reduce((a,n)=>a+noteInfo(n).words,0);
-  document.getElementById('nFTitle').innerHTML=`<span class="n-fic big${cf?'':' acc'}" style="--fc:${cf?fColor(cf):'var(--accent)'}">${svg(cf?fIcon(cf):IC.notes)}</span><span><h2>${esc(title)}</h2><span class="muted">${inF.length} ${inF.length===1?'nota':'notas'} · ${words.toLocaleString('es-ES')} palabras</span></span>${cf?`<button class="n-ic" data-act="nEditF" aria-label="Editar carpeta" title="Editar carpeta" aria-pressed="${NT.editF}">${svg(IC.edit)}</button>`:''}`;
+  const anc=cf?fAnc(NT.folder):[];
+  document.getElementById('nFTitle').innerHTML=(anc.length?`<nav class="n-crumbs" aria-label="Ruta">${anc.map(id=>`<button data-act="nFolder" data-f="${esc(id)}">${esc(folderName(id))}</button>`).join(svg(IC.chev,'ic n-crs'))}${svg(IC.chev,'ic n-crs')}</nav>`:'')+`<span class="n-fic big${cf?'':' acc'}" style="--fc:${cf?fColor(cf):'var(--accent)'}">${svg(cf?fIcon(cf):IC.notes)}</span><span><h2>${esc(title)}</h2><span class="muted">${inF.length} ${inF.length===1?'nota':'notas'} · ${words.toLocaleString('es-ES')} palabras</span></span>${cf?`<button class="n-ic" data-act="nEditF" aria-label="Editar carpeta" title="Editar carpeta" aria-pressed="${NT.editF}">${svg(IC.edit)}</button>`:''}`;
   document.getElementById('nBackLbl').textContent=title;
+  {const bf=document.getElementById('nBackF');if(bf){const p=cf?fPar(NT.folder):'';bf.innerHTML=svg(IC.chev)+esc(p?folderName(p):'Carpetas')}}
+  // subcarpetas de la carpeta abierta
+  {const sb=document.getElementById('nSub');if(sb&&!sb.contains(document.activeElement)){const ks=cf?fKids(NT.folder):[];
+    sb.innerHTML=cf?`<div class="n-sub">${ks.map(f=>{const c=subCnt(f.id),k=fKids(f.id).length;return `<button class="n-sf" data-act="nFolder" data-f="${esc(f.id)}" style="--fc:${fColor(f)}"><span class="n-fic">${svg(fIcon(f))}</span><span class="n-fn"><b>${esc(f.name)}</b><span>${c} ${c===1?'nota':'notas'}${k?` · ${k} ${k===1?'subcarpeta':'subcarpetas'}`:''}</span></span></button>`}).join('')}
+      <form class="n-sf n-sfnew" data-form="subfolder"><span class="n-fic acc">${svg(IC.plus)}</span><input name="name" maxlength="40" placeholder="Nueva subcarpeta" aria-label="Nombre de la nueva subcarpeta" autocomplete="off"></form></div>`:''}}
   document.querySelectorAll('[data-act=nView]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===NT.view));
   const tools=document.getElementById('nFolderTools');
   if(!tools.contains(document.activeElement))tools.innerHTML=cf&&NT.editF?`<div class="n-ftools panel">
     <label class="fld">Nombre<input id="nRename" value="${esc(cf.name)}" maxlength="40"></label>
+    <label class="fld">Dentro de<select id="nParent"><option value="">Ninguna (carpeta principal)</option>${(()=>{const bad=new Set([NT.folder,...fDesc(NT.folder)]),cur=fPar(NT.folder);return fTreeOrder().filter(([f])=>!bad.has(f.id)).map(([f,d])=>`<option value="${esc(f.id)}"${cur===f.id?' selected':''}>${'\u00a0\u00a0'.repeat(d)}${esc(f.name)}</option>`).join('')})()}</select></label>
     <div class="n-pick"><span class="lbl">Color</span><div>${FCOLORS.map(c=>`<button class="n-sw${fColor(cf)===c?' on':''}" style="background:${c}" data-act="nColor" data-c="${c}" aria-label="Color ${c}"></button>`).join('')}</div></div>
     <div class="n-pick"><span class="lbl">Icono</span><div>${Object.entries(FICONS).map(([k,p])=>`<button class="n-icp${(cf.icon||guessIcon(cf.name))===k?' on':''}" data-act="nIcon" data-i="${k}" aria-label="Icono ${k}">${svg(p)}</button>`).join('')}</div></div>
-    <button class="btn sm ghost${ui.armed==='folder/'+NT.folder?' armed':''}" data-act="nDelFolder">${ui.armed==='folder/'+NT.folder?'¿Borrar carpeta? Sus notas no se pierden':svg(IC.trash)+'Borrar carpeta'}</button></div>`:'';
+    <button class="btn sm ghost${ui.armed==='folder/'+NT.folder?' armed':''}" data-act="nDelFolder">${ui.armed==='folder/'+NT.folder?(fKids(NT.folder).length?'¿Borrar? Sus notas y subcarpetas no se pierden':'¿Borrar carpeta? Sus notas no se pierden'):svg(IC.trash)+'Borrar carpeta'}</button></div>`:'';
   const fTags=[...new Set(inF.flatMap(n=>noteInfo(n).tags))].sort();if(NT.tag&&!fTags.includes(NT.tag)&&!allTags.includes(NT.tag))NT.tag='';
   document.getElementById('nTagbar').innerHTML=fTags.length?tagChip('',!NT.tag,'nTag')+fTags.map(t=>tagChip(t,NT.tag===t,'nTag')).join(''):'';
   const ns=notesIn(),box=document.getElementById('nNotes');box.className='n-notes '+(NT.view==='list'?'is-list':'is-grid')+(Date.now()-(NT.casc||0)<300&&!calm()?' casc':'');
@@ -2299,7 +2329,7 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   const listHidden=NT.level==='editor'&&window.matchMedia('(max-width:899px)').matches;
   if(sig===box.dataset.sig&&NT.note){const cur=ns.find(x=>x.id===NT.note),el=cur&&box.querySelector(`[data-act=nOpen][data-id="${CSS.escape(NT.note)}"]`);if(el&&!listHidden){const t=document.createElement('template');t.innerHTML=noteCard(cur).trim();el.replaceWith(t.content.firstChild)}}
   else if(listHidden){box.dataset.sig=''}
-  else{box.dataset.sig=sig;box.innerHTML=ns.length?ns.map(noteCard).join(''):`<div class="n-none">${NT.q||NT.tag?'No hay notas que coincidan.':emptyArt('notes','Esta carpeta está vacía','Crea tu primera nota: apuntes, ideas, listas…')}<button class="btn sm" data-act="nNew">${svg(IC.compose)}Nueva nota</button></div>`}
+  else{box.dataset.sig=sig;box.innerHTML=ns.length?ns.map(noteCard).join(''):`<div class="n-none">${NT.q||NT.tag?'No hay notas que coincidan.':(S.folders[NT.folder]&&fKids(NT.folder).length?emptyArt('notes','Aún no hay notas aquí','Están en sus subcarpetas, o crea una nota nueva.'):emptyArt('notes','Esta carpeta está vacía','Crea tu primera nota: apuntes, ideas, listas…'))}<button class="btn sm" data-act="nNew">${svg(IC.compose)}Nueva nota</button></div>`}
   // editor
   const ed=document.getElementById('nEd'),n=NT.note&&S.notes[NT.note]?{...S.notes[NT.note],id:NT.note}:null;
   document.getElementById('nEmpty').hidden=!!n;ed.hidden=!n;document.getElementById('nTb').hidden=!n;document.getElementById('nInfo').hidden=!n;if(!n)document.getElementById('nTbl').hidden=true;
@@ -2309,7 +2339,7 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
     <button class="n-ic${NT.full==='note'?' on':''}" data-act="nFull" data-m="note" aria-pressed="${NT.full==='note'}" aria-label="${NT.full==='note'?'Salir de pantalla completa':'Nota a pantalla completa'}" title="${NT.full==='note'?'Salir de pantalla completa (Esc)':'Nota a pantalla completa'}">${svg(NT.full==='note'?IC.collapse:IC.expand)}</button>
     <button class="n-ic${NT.menu?' on':''}" data-act="nMenu" aria-expanded="${!!NT.menu}" aria-label="Más opciones" title="Más opciones">${svg(IC.dots)}</button>
     <div class="n-menu" id="nMenuPop"${NT.menu?'':' hidden'} role="menu">
-      <label class="n-mi"><span>${svg(IC.folder)}Carpeta</span><select id="nMove" aria-label="Carpeta de la nota"><option value="">Sin carpeta</option>${fs.map(f=>`<option value="${esc(f.id)}"${n.folder===f.id?' selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
+      <label class="n-mi"><span>${svg(IC.folder)}Carpeta</span><select id="nMove" aria-label="Carpeta de la nota"><option value="">Sin carpeta</option>${fTreeOrder().map(([f,d])=>`<option value="${esc(f.id)}"${n.folder===f.id?' selected':''}>${'\u00a0\u00a0'.repeat(d)}${esc(f.name)}</option>`).join('')}</select></label>
       <button class="n-mi" data-act="nSession" role="menuitem"><span>${svg(IC.clock)}Registrar sesión de estudio</span></button>
       <button class="n-mi" data-act="nCopy" role="menuitem"><span>${svg(IC.copy)}Copiar el texto</span></button>
       <button class="n-mi bad${ui.armed==='note/'+n.id?' armed':''}" data-act="nDel" role="menuitem"><span>${svg(IC.trash)}${ui.armed==='note/'+n.id?'¿Borrar? Toca otra vez':'Borrar nota'}</span></button>
@@ -2465,7 +2495,8 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('#nTb button,#nTbl
 document.addEventListener('input',e=>{if(e.target.id==='nEd'){noteChanged();requestAnimationFrame(caretVisible);const n=S.notes[NT.note];if(n){clearTimeout(NT.infoT);NT.infoT=setTimeout(()=>{const ed=document.getElementById('nEd');if(ed)renderInfo({...n,id:'_live',updated:'_'+Date.now(),html:ed.innerHTML,folder:n.folder})},400)}}
   else if(e.target.id==='nq'){NT.q=e.target.value;notesRefresh()}});
 document.addEventListener('change',e=>{
-  if(e.target.id==='nMove'&&NT.note&&S.notes[NT.note]){NT.menu=false;if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],folder:e.target.value});toast(e.target.value?'Movida a '+folderName(e.target.value):'Nota sin carpeta')}
+  if(e.target.id==='nMove'&&NT.note&&S.notes[NT.note]){NT.menu=false;if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],folder:e.target.value});toast(e.target.value?'Movida a '+fPath(e.target.value):'Nota sin carpeta')}
+  else if(e.target.id==='nParent'&&S.folders[NT.folder]){const v=e.target.value;if(v&&(v===NT.folder||fDesc(NT.folder).includes(v)))return;put('folders',NT.folder,{...S.folders[NT.folder],parent:v});toast(v?'Movida dentro de '+folderName(v):'Ahora es una carpeta principal')}
   else if(e.target.id==='nRename'&&S.folders[NT.folder]){const v=e.target.value.trim();if(v){e.target.blur();put('folders',NT.folder,{...S.folders[NT.folder],name:v});toast('Carpeta renombrada')}}});
 document.addEventListener('keydown',e=>{const ed=e.target.id==='nEd'?e.target:null;if(!ed)return;
   if(e.key!=='Enter')NT.preEnter=0;
@@ -2736,10 +2767,11 @@ document.addEventListener('click',e=>{
   else if(a==='nCopy'){const ed=document.getElementById('nEd');NT.menu=false;try{navigator.clipboard.writeText((ed&&ed.innerText)||'').then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'))}catch(_){toast('No se pudo copiar')}notesRefresh()}
   else if(a==='nSession'){NT.menu=false;const n=S.notes[NT.note];if(!n)return;if(NT.dirty)saveNote();openSheet('estudio');setTimeout(()=>{const t=document.querySelector('#sheet input[name=topic]'),ar=document.querySelector('#sheet input[name=area]');if(t)t.value=n.title||'';if(ar)ar.value=folderName(n.folder)},30)}
   else if(a==='nNew')newNote();
+  else if(a==='nBack'&&b.dataset.to==='folders'&&S.folders[NT.folder]&&fPar(NT.folder)){NT.casc=Date.now();NT.folder=fPar(NT.folder);NT.tag='';NT.editF=false;ui.armed=null;notesRefresh()}
   else if(a==='nBack'){if(NT.closing)return;if(NT.dirty)saveNote();if(NT.full==='note')setFull('');if(b.dataset.to==='list'&&NT.note&&!calm()){noteZoomBack();return}if(b.dataset.to==='list'){NT.note=null}setLevel(b.dataset.to);notesRefresh()}
   else if(a==='nPin'){const n=S.notes[NT.note];if(n){if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],pinned:!n.pinned});toast(n.pinned?'Nota desfijada':'Nota fijada arriba')}}
   else if(a==='nDel'){const k='note/'+NT.note;if(ui.armed===k){sfx('delete');ui.armed=null;NT.dirty=false;clearTimeout(NT.saveT);const id=NT.note;NT.note=null;setLevel('list');del('notes',id);toast('Nota borrada')}else{ui.armed=k;notesRefresh();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;notesRefresh()},3000)}}
-  else if(a==='nDelFolder'){const f=NT.folder,k='folder/'+f;if(!S.folders[f])return;if(ui.armed===k){sfx('delete');ui.armed=null;notesAll().filter(n=>n.folder===f).forEach(n=>put('notes',n.id,{...n,folder:''}));NT.folder='all';del('folders',f);toast('Carpeta borrada. Sus notas siguen en «Todas las notas»')}else{ui.armed=k;notesRefresh();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;notesRefresh()},3000)}}
+  else if(a==='nDelFolder'){const f=NT.folder,k='folder/'+f;if(!S.folders[f])return;if(ui.armed===k){sfx('delete');ui.armed=null;const up=fPar(f);notesAll().filter(n=>n.folder===f).forEach(n=>put('notes',n.id,{...n,folder:up}));fKids(f).forEach(c=>put('folders',c.id,{...c,parent:up}));NT.folder=up||'all';NT.editF=false;del('folders',f);toast(up?'Carpeta borrada. Su contenido pasa a «'+folderName(up)+'»':'Carpeta borrada. Sus notas siguen en «Todas las notas»')}else{ui.armed=k;notesRefresh();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;notesRefresh()},3000)}}
   else if(a==='closeSheet')closeSheet();
   else if(a==='key')pressKey(b.dataset.k);
   else if(a==='mcat'){ui.mcat=b.dataset.c;document.querySelectorAll('.catb').forEach(x=>{const on=x.dataset.c===ui.mcat;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)})}
@@ -2840,7 +2872,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='authForm'){e.preventDefault();authSubmit('login');return}
   const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();
   const v=Object.fromEntries(new FormData(f).entries()),k=f.dataset.form;
-  if(['task','task2','taskq','habit','learn','sleep','folder','resource','taskedit','habitslot'].includes(k)&&(v.title||v.name||v.topic||v.bed||'').toString().trim())sfx('success');
+  if(['task','task2','taskq','habit','learn','sleep','folder','subfolder','resource','taskedit','habitslot'].includes(k)&&(v.title||v.name||v.topic||v.bed||'').toString().trim())sfx('success');
+  if(k==='subfolder'){const name=(v.name||'').trim();if(!name||!S.folders[NT.folder])return;const par=NT.folder;f.name.value='';if(document.activeElement)document.activeElement.blur();const id=createFolder(name,par);NT.tag='';NT.folder=id;NT.casc=Date.now();setLevel('list');notesRefresh();toast('Subcarpeta creada en '+folderName(par));return}
   if(k==='folder'){const name=(v.name||'').trim();if(!name)return;f.name.value='';const id=createFolder(name);NT.tag='';NT.folder=id;setLevel('list');notesRefresh();toast('Carpeta creada: '+name);return}
   if(k==='task2'){const title=(v.title||'').trim();if(!title){toast('Escribe la tarea');return}
     let date=v.date?v.date:v.when==='manana'?addDays(today(),1):v.when==='sin'?'':today();const time=v.time||'';if(time&&!date)date=today();
