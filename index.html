@@ -652,6 +652,135 @@ body.n-full-note .n-tb{justify-content:center}
   body.n-full .n-editor{border:0;border-radius:0}
   body.n-full .fab,body.n-full .bnav{display:none}
 }
+
+/* ---------- Notas con el estilo de la app Notas de Apple ---------- */
+.notes{--nt:#d9a400;--accent:var(--nt);--on-accent:#000;--uod:#000;--f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;--sep:color-mix(in srgb,var(--ink) 13%,transparent);--grp:var(--surface);font-family:var(--f-body)}
+[data-mode="dark"] .notes{--nt:#ffd60a;--grp:color-mix(in srgb,var(--ink) 9%,var(--bg))}
+.notes .n-fic,.notes .n-fic.acc,.notes .n-fic.big{background:none;box-shadow:none;color:var(--nt);width:28px;height:28px;border-radius:0}
+.notes .n-fic .ic{width:22px;height:22px;stroke-width:1.8}
+.notes .n-fi{--fc:var(--nt);border:0;border-radius:10px;min-height:44px;padding:6px 10px;gap:10px;font:400 1rem var(--f-body)}
+.notes .n-fn b{font-weight:400}
+.notes .n-cnt{font:400 .95rem var(--f-body);color:var(--muted)}
+.notes .n-go{display:none;width:15px;height:15px;color:color-mix(in srgb,var(--muted) 70%,transparent);transform:rotate(180deg);flex:none}
+.notes .n-fk{width:26px;height:26px;margin-left:-4px;border-radius:50%;cursor:pointer;color:var(--nt);order:0}
+.notes .n-fk .ic{width:15px;height:15px;transform:rotate(180deg)}
+.notes .n-fk.open{transform:rotate(90deg)}
+.notes .n-fi:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.notes .n-fi.on{background:color-mix(in srgb,var(--ink) 11%,transparent);border:0}
+.notes .n-fi.sub{padding-left:calc(10px + var(--d)*22px)}.notes .n-fi.sub .n-fic{width:28px;height:28px}.notes .n-fi.sub .n-fic .ic{width:20px;height:20px}
+.notes .n-sh h2{font:700 1.05rem var(--f-display);letter-spacing:-.01em}
+.notes .n-hint{font-size:.85rem}
+.notes .n-tag{border:0;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:500 .82rem var(--f-body);padding:6px 11px}
+.notes .n-tag.on{background:var(--nt);color:#000}
+.notes .n-newf input{border-radius:10px}
+.notes .n-recentw{display:none!important}
+/* cabecera de carpeta: título grande */
+.notes .n-ftitle .n-fic.big{display:none}
+.notes .n-ftitle h2{font:700 1.6rem/1.15 var(--f-display);letter-spacing:-.02em}
+.notes .n-ftitle .muted{display:none}
+.notes .n-crumbs button{color:var(--nt)}
+.notes .n-back{color:var(--nt);font:400 1.06rem var(--f-body)}
+.notes .n-back .ic{width:22px;height:22px;stroke-width:2.4}
+.notes .n-ic{color:var(--nt)}
+.notes .n-ic.on,.notes .n-ic[aria-pressed="true"]{background:color-mix(in srgb,var(--nt) 22%,transparent);color:var(--nt)}
+.notes .n-vt{background:none;border:0;padding:0}
+.notes .n-vt button{color:var(--nt);opacity:.45}.notes .n-vt button[aria-pressed="true"]{background:none;color:var(--nt);opacity:1}
+.notes .n-search{border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent);min-height:36px;padding:0 8px;gap:6px}
+.notes .n-search input{padding:6px 0;font:400 1rem var(--f-body)}
+/* subcarpetas como filas */
+.notes .n-sub{display:block;background:var(--grp);border-radius:12px;overflow:hidden}
+.notes .n-sf{width:100%;border:0;border-radius:0;background:transparent;min-height:46px;padding:6px 14px;gap:12px;position:relative}
+.notes .n-sf+.n-sf::before{content:"";position:absolute;top:0;left:54px;right:0;border-top:.5px solid var(--sep)}
+.notes .n-sf .n-fn span{display:none}
+.notes .n-sf .n-fn b{font-weight:400}
+.notes .n-sfnew{border:0;background:transparent}
+.notes .n-sfnew input{font:400 1rem var(--f-body)}
+.notes .n-sfnew .n-fic{color:var(--nt)}
+/* lista de notas por secciones */
+.notes .n-notes{gap:18px}
+.notes .n-sec{display:grid;gap:6px;min-width:0}
+.notes .n-sech{margin:0;padding:0 4px;font:700 1.12rem var(--f-display);letter-spacing:-.01em;color:var(--ink)}
+.notes .n-grp{background:var(--grp);border-radius:12px;overflow:hidden}
+.notes .n-notes.is-grid .n-grp{background:none;border-radius:0;overflow:visible;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px 12px}
+.notes .n-count{margin:4px 0 0;text-align:center;font-size:.78rem;color:var(--muted)}
+.n-swr{position:relative;overflow:hidden}
+.n-swr+.n-swr::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep);z-index:2;pointer-events:none}
+.n-swa{position:absolute;inset:0 0 0 auto;display:flex;width:148px}
+.n-swa button{flex:1;border:0;display:grid;place-content:center;justify-items:center;gap:3px;color:#fff;font:500 .75rem var(--f-body);cursor:pointer;padding:0}
+.n-swa .ic{width:20px;height:20px}
+.n-swr:not(.open):not(.sw) .n-swa{visibility:hidden}
+.notes #nFolderTools:empty,.notes #nSub:empty,.notes .n-tagbar:empty{display:none}
+.notes .n-notes.is-grid{grid-template-columns:minmax(0,1fr)!important}
+.n-swp{background:#ff9f0a}.n-swd{background:#ff3b30}.n-swd.armed{background:#c4231a}
+.notes .n-row{position:relative;z-index:1;background:var(--grp);border:0;padding:11px 16px;gap:10px;touch-action:pan-y;transition:transform .32s cubic-bezier(.2,.85,.25,1),background .2s}
+.notes .n-row .n-rb{gap:2px}
+.notes .n-row .n-ct{font:600 1rem/1.3 var(--f-body);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes .n-rs{font-size:.9rem}.notes .n-rs b{font-weight:400;color:var(--ink);margin-right:8px}
+.n-rfo{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;color:var(--muted)}.n-rfo .ic{width:13px;height:13px}
+.notes .n-row .n-mini{align-self:center}
+.notes .n-row.on{background:color-mix(in srgb,var(--nt) 30%,var(--grp))}
+.notes .n-row:active{background:color-mix(in srgb,var(--ink) 8%,var(--grp))}
+/* galería */
+.notes .n-card{background:none;border:0;padding:0;gap:3px;align-items:center;text-align:center;overflow:visible}
+.notes .n-card::before{display:none}
+.notes .n-thumb{position:relative;width:100%;aspect-ratio:4/5;box-sizing:border-box;border-radius:10px;background:var(--grp);border:.5px solid var(--sep);padding:9px;display:flex;flex-direction:column;gap:4px;overflow:hidden;text-align:left;font-size:.55rem;line-height:1.35;color:var(--muted);box-shadow:0 2px 8px -4px rgba(0,0,0,.25);transition:transform .2s}
+.notes .n-thumb b{font-size:.66rem;color:var(--ink);font-weight:700}
+.notes .n-thumb .n-cp{font-size:.55rem;-webkit-line-clamp:9}
+.notes .n-thumb .n-ccode{font-size:.5rem;padding:4px;border-radius:5px}
+.notes .n-thumb .n-pin{position:absolute;top:6px;right:6px;width:11px;height:11px;color:var(--nt)}
+.notes .n-card.on .n-thumb{outline:3px solid var(--nt);outline-offset:1px}
+.notes .n-card .n-ct{font:600 .82rem var(--f-body);display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px}
+.notes .n-cd{font-size:.75rem;color:var(--muted)}
+.notes .n-card .n-rfo{font-size:.72rem}
+/* editor */
+.notes .n-ehd{border-bottom:0}
+.notes .n-info{justify-content:center;flex-direction:column;gap:6px;max-width:none;padding-top:10px}
+.notes .n-date{font-size:.8rem;color:var(--muted);text-align:center}
+.notes .n-itags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.notes .n-ed{font:400 1.06rem/1.5 var(--f-body)}
+.notes .n-ed h1{font:700 1.75rem/1.2 var(--f-display);letter-spacing:-.02em}
+.notes .n-ed h2{font:700 1.3rem var(--f-display)}
+.notes .n-ed ul.cl>li::before{border-color:color-mix(in srgb,var(--muted) 70%,transparent);border-width:1.5px;width:21px;height:21px;top:.12em}
+.notes .n-ed ul.cl>li[data-checked="true"]::before{background:var(--nt) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--nt);box-shadow:none}
+.notes .n-ed ul.cl>li[data-checked="true"]{text-decoration:none}
+.notes .n-tb{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}
+.notes .n-tb button.on{background:color-mix(in srgb,var(--nt) 26%,transparent);color:var(--ink)}
+.notes .n-tb .n-done{color:var(--nt)!important;background:var(--surface2)!important;font-weight:600!important;box-shadow:-10px 0 12px -4px var(--surface2)}
+@media (min-width:900px){
+  .notes{grid-template-columns:230px 320px minmax(0,1fr);border-radius:14px}
+  .notes .n-folders{background:color-mix(in srgb,var(--ink) 4%,var(--surface));padding:14px 10px}
+  .notes .n-fi{min-height:32px;padding:4px 8px;font-size:.92rem}.notes .n-fi .n-fic{width:22px;height:22px}.notes .n-fi .n-fic .ic{width:18px;height:18px}
+  .notes .n-flist{gap:1px}
+  .notes .n-grp{background:none;border-radius:0}
+  .notes .n-row{background:var(--surface);border-radius:8px;padding:9px 12px}
+  .notes .n-swr+.n-swr::before{left:12px;right:12px}
+  .notes .n-row.on{background:color-mix(in srgb,var(--nt) 38%,var(--surface))}
+  .notes .n-sech{font-size:.78rem;color:var(--muted);font-weight:600;padding:0 12px}
+  .notes .n-notes{gap:12px}
+  .notes .n-ftitle h2{font-size:1.2rem}
+  .notes .n-editor{background:var(--surface)}
+}
+@media (max-width:899px){
+  .notes .n-folders,.notes .n-list{gap:14px}
+  .notes .n-flist{display:block;grid-template-columns:none;background:var(--grp);border-radius:12px;overflow:hidden}
+  .notes .n-fi{flex-direction:row;align-items:center;min-height:46px;padding:6px 14px;border-radius:0;background:transparent!important;position:relative;gap:12px}
+  .notes .n-fi+.n-fi::before{content:"";position:absolute;top:0;left:54px;right:0;border-top:.5px solid var(--sep)}
+  .notes .n-fi .n-fic{width:28px;height:28px}
+  .notes .n-fi .n-cnt{display:block}
+  .notes .n-fi .n-go{display:block}
+  .notes .n-fi.sub{display:flex;padding-left:calc(14px + var(--d)*24px)}
+  .notes .n-fi .n-fk{display:grid}
+  .notes .n-fn span{display:none}
+  .notes .n-fi:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+  .notes .n-hint{padding:0 4px}
+  .notes .n-tagside{display:grid;padding:0 4px}
+  .notes .n-sh{padding:0 4px}.notes .n-sh h2{font-size:1.6rem;font-weight:700}
+  .notes .n-ftitle{padding:0 2px}.notes .n-ftitle h2{font-size:2rem}
+  .notes .n-editor{background:transparent;border:0;border-radius:0;overflow:visible}
+  .notes .n-ehd{padding:4px 0;min-height:48px}
+  .notes .n-ed,.notes .n-info{padding-left:4px;padding-right:4px}
+  .notes .n-notes.is-grid .n-grp{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
+}
 /* ---------- animaciones (se desactivan con «Reducir movimiento») ---------- */
 @media (prefers-reduced-motion:no-preference){
   .jl-enter #static>*,.jl-enter #dyn>*:not(.notes):not(#notesApp){animation:jlNav .28s var(--e-out) both}
@@ -2295,16 +2424,27 @@ function notesShell(){return `<div id="notesApp" class="notes" data-lv="${NT.lev
     <div class="n-edwrap"><div class="n-info" id="nInfo"></div><div id="nEd" class="n-ed" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Contenido de la nota"></div>
     <div class="n-empty" id="nEmpty">${svg(IC.notes)}<p>Elige una nota o crea una nueva.</p><button class="btn" data-act="nNew">${svg(IC.compose)}Nueva nota</button></div></div>
   </section></div>`}
-function setLevel(l){NT.level=l;const app=document.getElementById('notesApp');if(app)app.dataset.lv=l;document.body.classList.toggle('n-editing',l==='editor'&&ui.route==='conocimiento'&&ui.ktab==='notas')}
+const LVN={folders:0,list:1,editor:2};
+function nPush(dir){if(!dir||calm()||!window.matchMedia('(max-width:899px)').matches)return;const app=document.getElementById('notesApp');if(!app)return;
+  const col=app.querySelector(NT.level==='folders'?'.n-folders':NT.level==='list'?'.n-list':'.n-editor');if(!col)return;
+  col.getAnimations().forEach(a=>a.cancel());
+  col.animate(dir>0?[{transform:'translateX(100%)',boxShadow:'-20px 0 40px -20px rgba(0,0,0,.5)'},{transform:'none',boxShadow:'0 0 0 0 rgba(0,0,0,0)'}]:[{transform:'translateX(-28%)',opacity:.5},{transform:'none',opacity:1}],{duration:dir>0?420:360,easing:'cubic-bezier(.2,.85,.25,1)'})}
+function setLevel(l){const prev=NT.level;NT.level=l;if(prev!==l)requestAnimationFrame(()=>nPush(LVN[l]>LVN[prev]?1:-1));const app=document.getElementById('notesApp');if(app)app.dataset.lv=l;document.body.classList.toggle('n-editing',l==='editor'&&ui.route==='conocimiento'&&ui.ktab==='notas')}
 const tagChip=(t,on,act)=>`<button class="n-tag${on?' on':''}" data-act="${act}" data-t="${esc(t)}">${t?'#'+esc(t):'Todas'}</button>`;
-function noteCard(n){const i=noteInfo(n),f=S.folders[n.folder],c=f?fColor(f):'var(--accent)',ic=[i.hasCode?'</>':'',i.hasTable?'tabla':''].filter(Boolean).join(' · ');
-  const prog=i.total?`<span class="n-prog"><span class="n-mini">${svg(IC.circleChk)}${i.done}/${i.total} hechas</span><span class="n-bar"><i style="width:${Math.round(i.done/i.total*100)}%"></i></span></span>`:'';
-  if(NT.view==='list')return `<button class="n-row${NT.note===n.id?' on':''}" data-act="nOpen" data-id="${esc(n.id)}" style="--fc:${c}"><span class="n-stripe"></span><span class="n-rb"><span class="n-ct">${n.pinned?svg(IC.pin,'ic n-pin'):''}${esc(n.title||'Nota nueva')}</span><span class="n-rs"><b>${noteDate(n.updated)}</b> ${esc(i.preview)||'<span class="muted">Sin más texto</span>'}</span></span>${i.total?`<span class="n-mini">${i.done}/${i.total}</span>`:''}</button>`;
-  return `<button class="n-card${NT.note===n.id?' on':''}${n.pinned?' pinned':''}" data-act="nOpen" data-id="${esc(n.id)}" style="--fc:${c}">
-    <span class="n-ct">${esc(n.title||'Nota nueva')}${n.pinned?svg(IC.pin,'ic n-pin'):''}</span>
-    ${i.code?`<span class="n-ccode">${esc(i.code)}</span>`:''}${i.preview&&!i.code?`<span class="n-cp">${esc(i.preview)}</span>`:''}${prog}
-    <span class="n-cfoot"><span>${noteDate(n.updated)}</span><span>${esc(ic)}</span></span>
-    ${NT.folder==='all'&&f?`<span class="n-cf">${svg(fIcon(f))}${esc(f.name)}</span>`:''}</button>`}
+function noteCard(n){const i=noteInfo(n),f=S.folders[n.folder],c=f?fColor(f):'var(--accent)',id=esc(n.id),showF=NT.folder==='all'&&f;
+  const pv=esc(i.code?i.code.split('\n')[0]:i.preview)||'Sin más texto';
+  if(NT.view==='list')return `<div class="n-swr" data-id="${id}"><div class="n-swa"><button type="button" class="n-swp" data-act="nRowPin" data-id="${id}">${svg(IC.pin)}<span>${n.pinned?'Desfijar':'Fijar'}</span></button><button type="button" class="n-swd" data-act="nRowDel" data-id="${id}">${svg(IC.trash)}<span>Borrar</span></button></div>
+    <button class="n-row${NT.note===n.id?' on':''}" data-act="nOpen" data-id="${id}" style="--fc:${c}"><span class="n-rb"><span class="n-ct">${esc(n.title||'Nota nueva')}</span><span class="n-rs"><b>${noteDate(n.updated)}</b>${pv}</span>${showF?`<span class="n-rfo">${svg(IC.folder)}${esc(f.name)}</span>`:''}</span>${i.total?`<span class="n-mini">${svg(IC.circleChk)}${i.done}/${i.total}</span>`:''}</button></div>`;
+  return `<button class="n-card${NT.note===n.id?' on':''}" data-act="nOpen" data-id="${id}" style="--fc:${c}">
+    <span class="n-thumb">${n.pinned?svg(IC.pin,'ic n-pin'):''}<b>${esc(n.title||'Nota nueva')}</b>${i.code?`<span class="n-ccode">${esc(i.code)}</span>`:`<span class="n-cp">${esc(i.preview)}</span>`}</span>
+    <span class="n-ct">${esc(n.title||'Nota nueva')}</span><span class="n-cd">${noteDate(n.updated)}</span>${showF?`<span class="n-rfo">${svg(IC.folder)}${esc(f.name)}</span>`:''}</button>`}
+/* secciones por fecha, como en Notas de Apple */
+function noteSections(ns){const out=[],add=(l,n)=>{const g=out.find(x=>x[0]===l);g?g[1].push(n):out.push([l,[n]])};
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),D=864e5;
+  ns.forEach(n=>{if(n.pinned)return add('Fijadas',n);const d=new Date(n.updated||n.created||0),t=d.getTime();
+    if(t>=t0)add('Hoy',n);else if(t>=t0-D)add('Ayer',n);else if(t>=t0-7*D)add('7 días anteriores',n);else if(t>=t0-30*D)add('30 días anteriores',n);
+    else if(d.getFullYear()===now.getFullYear())add(d.toLocaleDateString('es-ES',{month:'long'}).replace(/^./,c=>c.toUpperCase()),n);else add(String(d.getFullYear()),n)});
+  return out}
 function notesRefresh(){const app=document.getElementById('notesApp');if(!app)return;
   const fs=foldersAll(),all=notesAll(),loose=all.filter(n=>!n.folder||!S.folders[n.folder]).length;
   const last=id=>{const ns=id==='all'?all:all.filter(n=>n.folder===id);const m=ns.map(n=>n.updated||'').sort().pop();return m?noteDate(m):'vacía'};
@@ -2313,8 +2453,8 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   document.getElementById('nRecentW').hidden=rec.length<2;
   document.getElementById('nRecent').innerHTML=rec.map(n=>{const f=S.folders[n.folder],i=noteInfo(n);return `<button class="n-rec" data-act="nOpen" data-id="${esc(n.id)}" data-f="${esc(f?n.folder:'all')}" style="--fc:${f?fColor(f):'var(--accent)'}"><span class="n-rf"><i></i>${esc(f?f.name:'Notas')}</span><b>${esc(n.title||'Nota nueva')}</b><span class="n-rp">${esc(i.code||i.preview)}</span><span class="n-rd">${noteDate(n.updated)}</span></button>`}).join('');
   // carpetas
-  const fItem=(id,name,count,ic,color,d=0,kids=0,open=false)=>`<button class="n-fi${NT.folder===id?' on':''}${d?' sub':''}" data-act="nFolder" data-f="${esc(id)}" style="--fc:${color};--d:${d}"><span class="n-fic${id==='all'?' acc':''}">${svg(ic)}</span><span class="n-fn"><b>${esc(name)}</b><span>${count} ${count===1?'nota':'notas'}${kids?` · ${kids} ${kids===1?'subcarpeta':'subcarpetas'}`:` · ${last(id)}`}</span></span>${kids?`<span class="n-fk${open?' open':''}" aria-hidden="true">${svg(IC.chev)}</span>`:''}<span class="n-cnt">${count}</span></button>`;
-  const openF=new Set([...(S.folders[NT.folder]?fAnc(NT.folder):[]),NT.folder]);
+  const fItem=(id,name,count,ic,color,d=0,kids=0,open=false)=>`<button class="n-fi${NT.folder===id?' on':''}${d?' sub':''}" data-act="nFolder" data-f="${esc(id)}" style="--fc:${color};--d:${d}"><span class="n-fic${id==='all'?' acc':''}">${svg(ic)}</span><span class="n-fn"><b>${esc(name)}</b><span>${count} ${count===1?'nota':'notas'}${kids?` · ${kids} ${kids===1?'subcarpeta':'subcarpetas'}`:` · ${last(id)}`}</span></span><span class="n-cnt">${count}</span>${kids?`<span class="n-fk${open?' open':''}" data-act="nFExp" data-f="${esc(id)}" role="button" aria-label="${open?'Contraer':'Desplegar'}">${svg(IC.chev)}</span>`:''}${svg(IC.chev,'ic n-go')}</button>`;
+  const forced=new Set(S.folders[NT.folder]?fAnc(NT.folder):[]);const openF={has:id=>forced.has(id)||!NT.fcol.has(id)};
   const subCnt=id=>{const ids=[id,...fDesc(id)];return all.filter(n=>ids.includes(n.folder)).length};
   const tree=(id,d)=>fKids(id).map(f=>{const k=fKids(f.id).length;return fItem(f.id,f.name,subCnt(f.id),fIcon(f),fColor(f),d,k,openF.has(f.id))+(k&&openF.has(f.id)?tree(f.id,d+1):'')}).join('');
   document.getElementById('nFolders').innerHTML=fItem('all','Todas las notas',all.length,IC.notes,'var(--accent)')+tree('',0)+(fs.length&&loose?fItem('none','Sin carpeta',loose,IC.folder,'#8c8c8c'):'')
@@ -2346,9 +2486,9 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   const ns=notesIn(),box=document.getElementById('nNotes');box.className='n-notes '+(NT.view==='list'?'is-list':'is-grid')+(Date.now()-(NT.casc||0)<300&&!calm()?' casc':'');
   const sig=NT.view+'|'+NT.note+'|'+ns.map(x=>x.id+(x.id===NT.note?'':':'+x.updated+(x.pinned?'p':''))).join(',');
   const listHidden=NT.level==='editor'&&window.matchMedia('(max-width:899px)').matches;
-  if(sig===box.dataset.sig&&NT.note){const cur=ns.find(x=>x.id===NT.note),el=cur&&box.querySelector(`[data-act=nOpen][data-id="${CSS.escape(NT.note)}"]`);if(el&&!listHidden){const t=document.createElement('template');t.innerHTML=noteCard(cur).trim();el.replaceWith(t.content.firstChild)}}
+  if(sig===box.dataset.sig&&NT.note){const cur=ns.find(x=>x.id===NT.note),el=cur&&box.querySelector(`[data-act=nOpen][data-id="${CSS.escape(NT.note)}"]`);if(el&&!listHidden){const t=document.createElement('template');t.innerHTML=noteCard(cur).trim();(el.closest('.n-swr')||el).replaceWith(t.content.firstChild)}}
   else if(listHidden){box.dataset.sig=''}
-  else{box.dataset.sig=sig;box.innerHTML=ns.length?ns.map(noteCard).join(''):`<div class="n-none">${NT.q||NT.tag?'No hay notas que coincidan.':(S.folders[NT.folder]&&fKids(NT.folder).length?emptyArt('notes','Aún no hay notas aquí','Están en sus subcarpetas, o crea una nota nueva.'):emptyArt('notes','Esta carpeta está vacía','Crea tu primera nota: apuntes, ideas, listas…'))}<button class="btn sm" data-act="nNew">${svg(IC.compose)}Nueva nota</button></div>`}
+  else{box.dataset.sig=sig;box.innerHTML=ns.length?noteSections(ns).map(([l,arr])=>`<section class="n-sec"><h3 class="n-sech">${esc(l)}</h3><div class="n-grp">${arr.map(noteCard).join('')}</div></section>`).join('')+`<p class="n-count">${ns.length} ${ns.length===1?'nota':'notas'}</p>`:`<div class="n-none">${NT.q||NT.tag?'No hay notas que coincidan.':(S.folders[NT.folder]&&fKids(NT.folder).length?emptyArt('notes','Aún no hay notas aquí','Están en sus subcarpetas, o crea una nota nueva.'):emptyArt('notes','Esta carpeta está vacía','Crea tu primera nota: apuntes, ideas, listas…'))}<button class="btn sm" data-act="nNew">${svg(IC.compose)}Nueva nota</button></div>`}
   // editor
   const ed=document.getElementById('nEd'),n=NT.note&&S.notes[NT.note]?{...S.notes[NT.note],id:NT.note}:null;
   document.getElementById('nEmpty').hidden=!!n;ed.hidden=!n;document.getElementById('nTb').hidden=!n;document.getElementById('nInfo').hidden=!n;if(!n)document.getElementById('nTbl').hidden=true;
@@ -2369,7 +2509,8 @@ function notesRefresh(){const app=document.getElementById('notesApp');if(!app)re
   if(n)renderInfo(n);
   setLevel(NT.level==='editor'&&!n?'list':NT.level)}
 function renderInfo(n){const i=noteInfo(n),f=S.folders[n.folder],el=document.getElementById('nInfo');if(!el)return;
-  el.innerHTML=`${f?`<span class="n-fchip" style="--fc:${fColor(f)}">${svg(fIcon(f))}${esc(f.name)}</span>`:''}${i.tags.map(t=>`<button class="n-tag on" data-act="nTagGo" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}<span class="muted">${i.words.toLocaleString('es-ES')} ${i.words===1?'palabra':'palabras'} · ${Math.max(1,Math.round(i.words/200))} min de lectura</span>`}
+  const d=new Date(n.updated||n.created||Date.now());
+  el.innerHTML=`<span class="n-date">${d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}, ${d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}</span>${i.tags.length?`<span class="n-itags">${i.tags.map(t=>`<button class="n-tag on" data-act="nTagGo" data-t="${esc(t)}">#${esc(t)}</button>`).join('')}</span>`:''}`}
 function setFull(m,noFs){if(m==='note'&&!NT.note)m='';NT.full=m||'';const b=document.body;b.classList.toggle('n-full',!!NT.full);b.classList.toggle('n-full-note',NT.full==='note');b.classList.toggle('n-full-app',NT.full==='app');
   if(!noFs)fsSync();
   if(document.getElementById('notesApp'))notesRefresh();
@@ -2457,6 +2598,16 @@ function noteZoom(from,fc,src){if(calm()||!from||!from.width)return;const edw=do
     bits.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:340,delay:D*.55+i*50,easing:ease,fill:'backwards'}));
     kids.forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(16px)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:420,delay:D*.6+i*55,easing:ease,fill:'backwards'}));
   })}
+/* deslizar una nota a la izquierda: Fijar / Borrar */
+const SW={el:null,W:148,sup:0};
+function swClose(except){document.querySelectorAll('.n-swr.open').forEach(w=>{if(w!==except){w.classList.remove('open');const r=w.querySelector('.n-row');if(r)r.style.transform=''}})}
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.n-swr .n-row');const w=r&&r.parentElement;if(!e.target.closest('.n-swa'))swClose(w);if(!r||e.button>0)return;SW.el=r;SW.x0=e.clientX;SW.y0=e.clientY;SW.base=w.classList.contains('open')?-SW.W:0;SW.on=false;SW.x=SW.base},{passive:true});
+document.addEventListener('pointermove',e=>{const r=SW.el;if(!r)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
+  if(!SW.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){SW.on=true;r.style.transition='none';r.parentElement.classList.add('sw')}else{if(Math.abs(dy)>10)SW.el=null;return}}
+  let x=SW.base+dx;if(x>0)x=x/4;if(x<-SW.W)x=-SW.W+(x+SW.W)/3;SW.x=x;r.style.transform=`translateX(${x}px)`},{passive:true});
+const swEnd=()=>{const r=SW.el;SW.el=null;if(!r||!SW.on)return;const w=r.parentElement,open=SW.x<-SW.W/2;r.style.transition='';r.style.transform=open?`translateX(-${SW.W}px)`:'';w.classList.toggle('open',open);w.classList.remove('sw');SW.sup=Date.now();if(open)haptic('drag')};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',e=>{const r=e.target.closest('.n-swr .n-row');if(!r)return;if(Date.now()-SW.sup<350||r.parentElement.classList.contains('open')){e.preventDefault();e.stopPropagation();swClose(null)}},true);
 function newNote(){const id=uid(),now=new Date().toISOString(),folder=S.folders[NT.folder]?NT.folder:'';NT.q='';NT.tag='';const q=document.getElementById('nq');if(q)q.value='';
   put('notes',id,{title:'Nota nueva',html:'<h1><br></h1>',folder,pinned:false,created:now,updated:now});openNote(id,true)}
 function edSel(){const s=getSelection();if(!s.rangeCount)return null;const ed=document.getElementById('nEd');const n=s.anchorNode;return ed&&n&&ed.contains(n)?s:null}
@@ -2540,7 +2691,8 @@ document.addEventListener('paste',e=>{if(e.target.closest&&e.target.closest('#nE
   const h=e.clipboardData&&e.clipboardData.getData('text/html');if(h){e.preventDefault();document.execCommand('insertHTML',false,cleanHTML(h))}}});
 window.addEventListener('beforeunload',()=>{if(NT.dirty)saveNote()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&NT.dirty)saveNote()});
-{const v=lsGet('jl-nview');if(v==='list'||v==='grid')NT.view=v}
+{const v=lsGet('jl-nview2');NT.view=v==='grid'?'grid':'list'}
+NT.fcol=new Set((lsGet('jl-nfcol')||'').split(',').filter(Boolean));
 
 
 const KINDS=['Libro','Curso','Artículo','Vídeo','Podcast','Práctica'];
@@ -2756,8 +2908,11 @@ document.addEventListener('click',e=>{
   else if(a==='sheet'&&b.dataset.k==='nota'){closeSheet();ui.ktab='notas';lsSet('jl-ktab','notas');if(location.hash!=='#conocimiento')history.replaceState(null,'','#conocimiento');go('conocimiento');newNote()}
   else if(a==='sheet'){if(b.dataset.k==='noche'&&ui.edit&&ui.edit.k==='s')ui.edit=null;openSheet(b.dataset.k||'menu')}
   else if(a==='ktab'){if(NT.dirty)saveNote();if(NT.full)setFull('');ui.ktab=b.dataset.t;lsSet('jl-ktab',ui.ktab);document.body.classList.remove('n-editing');renderStatic();document.getElementById('dyn').innerHTML='';renderDyn()}
-  else if(a==='nFolder'){NT.casc=Date.now();NT.folder=b.dataset.f;NT.q='';NT.tag='';NT.editF=false;const q=document.getElementById('nq');if(q)q.value='';ui.armed=null;setLevel('list');notesRefresh()}
-  else if(a==='nOpen'){if(b.dataset.f)NT.folder=b.dataset.f;const from=b.getBoundingClientRect(),fc=getComputedStyle(b).getPropertyValue('--fc').trim();openNote(b.dataset.id,false);noteZoom(from,fc,b)}
+  else if(a==='nFExp'){const id=b.dataset.f;NT.fcol.has(id)?NT.fcol.delete(id):NT.fcol.add(id);lsSet('jl-nfcol',[...NT.fcol].join(','));notesRefresh()}
+  else if(a==='nRowPin'){const n=S.notes[b.dataset.id];if(n){put('notes',b.dataset.id,{...n,pinned:!n.pinned});toast(n.pinned?'Nota desfijada':'Nota fijada')}}
+  else if(a==='nRowDel'){const id=b.dataset.id,k='row/'+id;if(!S.notes[id])return;if(ui.armed===k){sfx('delete');ui.armed=null;if(NT.note===id){NT.dirty=false;clearTimeout(NT.saveT);NT.note=null}del('notes',id);toast('Nota borrada')}else{ui.armed=k;const sp=b.querySelector('span');if(sp)sp.textContent='¿Seguro?';b.classList.add('armed');clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;if(sp&&b.isConnected){sp.textContent='Borrar';b.classList.remove('armed')}},3000)}}
+  else if(a==='nFolder'){const was=NT.level==='list'&&NT.folder!==b.dataset.f;NT.casc=Date.now();NT.folder=b.dataset.f;if(was)requestAnimationFrame(()=>nPush(1));NT.q='';NT.tag='';NT.editF=false;const q=document.getElementById('nq');if(q)q.value='';ui.armed=null;setLevel('list');notesRefresh()}
+  else if(a==='nOpen'){if(b.dataset.f)NT.folder=b.dataset.f;const from=b.getBoundingClientRect(),fc=getComputedStyle(b).getPropertyValue('--fc').trim();openNote(b.dataset.id,false);if(!window.matchMedia('(max-width:899px)').matches)noteZoom(from,fc,b)}
   else if(a==='nFull'){const m=b.dataset.m;fullAnim(NT.full===m?'':m)}
   else if(a==='tview'){ui.tview=b.dataset.v;lsSet('jl-tview',ui.tview);ui.enterT=Date.now();renderDyn()}
   else if(a==='calView'){ui.cview=b.dataset.v;lsSet('jl-cview',ui.cview);ui.cscroll=null;renderDyn()}
@@ -2779,7 +2934,7 @@ document.addEventListener('click',e=>{
   else if(a==='icsAll')exportAll();
   else if(a==='makeFeed')makeFeed();
   else if(a==='feedCopy'){const v=ui.feed||'';(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>{const i=document.getElementById('feedUrl');if(i){i.focus();i.select()}toast('Selecciona el enlace y cópialo')})}
-  else if(a==='nView'){NT.casc=Date.now();NT.view=b.dataset.v;lsSet('jl-nview',NT.view);notesRefresh()}
+  else if(a==='nView'){NT.casc=Date.now();NT.view=b.dataset.v;lsSet('jl-nview2',NT.view);notesRefresh()}
   else if(a==='nTag'){NT.casc=Date.now();NT.tag=b.dataset.t||'';notesRefresh()}
   else if(a==='nTagGo'){if(NT.dirty)saveNote();NT.folder='all';NT.tag=b.dataset.t||'';NT.note=null;setLevel('list');notesRefresh()}
   else if(a==='nEditF'){NT.editF=!NT.editF;ui.armed=null;notesRefresh()}
@@ -2790,8 +2945,8 @@ document.addEventListener('click',e=>{
   else if(a==='nCopy'){const ed=document.getElementById('nEd');NT.menu=false;try{navigator.clipboard.writeText((ed&&ed.innerText)||'').then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'))}catch(_){toast('No se pudo copiar')}notesRefresh()}
   else if(a==='nSession'){NT.menu=false;const n=S.notes[NT.note];if(!n)return;if(NT.dirty)saveNote();openSheet('estudio');setTimeout(()=>{const t=document.querySelector('#sheet input[name=topic]'),ar=document.querySelector('#sheet input[name=area]');if(t)t.value=n.title||'';if(ar)ar.value=folderName(n.folder)},30)}
   else if(a==='nNew')newNote();
-  else if(a==='nBack'&&b.dataset.to==='folders'&&S.folders[NT.folder]&&fPar(NT.folder)){NT.casc=Date.now();NT.folder=fPar(NT.folder);NT.tag='';NT.editF=false;ui.armed=null;notesRefresh()}
-  else if(a==='nBack'){if(NT.closing)return;if(NT.dirty)saveNote();if(NT.full==='note')setFull('');if(b.dataset.to==='list'&&NT.note&&!calm()){noteZoomBack();return}if(b.dataset.to==='list'){NT.note=null}setLevel(b.dataset.to);notesRefresh()}
+  else if(a==='nBack'&&b.dataset.to==='folders'&&S.folders[NT.folder]&&fPar(NT.folder)){requestAnimationFrame(()=>nPush(-1));NT.casc=Date.now();NT.folder=fPar(NT.folder);NT.tag='';NT.editF=false;ui.armed=null;notesRefresh()}
+  else if(a==='nBack'){if(NT.closing)return;if(NT.dirty)saveNote();if(NT.full==='note')setFull('');if(b.dataset.to==='list'&&NT.note&&!calm()&&!window.matchMedia('(max-width:899px)').matches){noteZoomBack();return}if(b.dataset.to==='list'){NT.note=null}setLevel(b.dataset.to);notesRefresh()}
   else if(a==='nPin'){const n=S.notes[NT.note];if(n){if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],pinned:!n.pinned});toast(n.pinned?'Nota desfijada':'Nota fijada arriba')}}
   else if(a==='nDel'){const k='note/'+NT.note;if(ui.armed===k){sfx('delete');ui.armed=null;NT.dirty=false;clearTimeout(NT.saveT);const id=NT.note;NT.note=null;setLevel('list');del('notes',id);toast('Nota borrada')}else{ui.armed=k;notesRefresh();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;notesRefresh()},3000)}}
   else if(a==='nDelFolder'){const f=NT.folder,k='folder/'+f;if(!S.folders[f])return;if(ui.armed===k){sfx('delete');ui.armed=null;const up=fPar(f);notesAll().filter(n=>n.folder===f).forEach(n=>put('notes',n.id,{...n,folder:up}));fKids(f).forEach(c=>put('folders',c.id,{...c,parent:up}));NT.folder=up||'all';NT.editF=false;del('folders',f);toast(up?'Carpeta borrada. Su contenido pasa a «'+folderName(up)+'»':'Carpeta borrada. Sus notas siguen en «Todas las notas»')}else{ui.armed=k;notesRefresh();clearTimeout(go._t);go._t=setTimeout(()=>{ui.armed=null;notesRefresh()},3000)}}
