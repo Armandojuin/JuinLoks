@@ -628,6 +628,10 @@ i.tbt{font-style:italic;font-family:Georgia,serif}
   body.n-editing .fab,body.n-editing .bnav{display:none}
   body.n-editing #pbar,body.n-editing .ktabs{display:none}
 }
+.sh-f input[type=time]:disabled{opacity:.4}
+.hv-tg{display:flex;align-items:center;gap:10px;font-size:.92rem;cursor:pointer;padding:2px 0}.hv-tg input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.hv-days{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}.hv-days[hidden],.hv-d[hidden]{display:none}
+.hv-d{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.92rem}.hv-d input{width:auto;min-width:120px;padding:6px 10px}
 .opt.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:68px;padding:0 18px;text-align:left}
 .opt.wide .ow{display:grid;gap:2px;margin:0;font-size:.95rem;color:var(--ink)}
 .opt.wide .ow span{font-size:.75rem;color:var(--muted);font-weight:400}
@@ -1700,7 +1704,7 @@ function ring(p,val,label,sub,aria,href){const C=2*Math.PI*27,d=(C*Math.max(0,Ma
 const streakPill=(n,bump)=>`<span class="streak${n?'':' zero'}${bump?' bump':''}" title="Racha: ${dias(n)}">${svg(IC.flame)}${n}</span>`;
 function habitRow(h,d){const on=doneOn(d,h.id);
   const j=justDid('h',h.id+'|'+d);
-  return `<div class="row" data-fk="h${esc(h.id)}"><button class="chk ${on?'on':''}${j?' just':''}"${j?jd():''} data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${on?'Desmarcar':'Marcar'} ${esc(h.name)}" aria-pressed="${on}"><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l3.9 3.9L18.2 8" pathLength="20"/></svg></button><div class="grow t-open" data-act="habSched" data-id="${esc(h.id)}" role="button" tabindex="0" title="Editar hábito"><div class="t">${esc(h.name)}${exTag(h)}</div></div>${h.time?`<span class="pill tm">${h.time}</span>`:''}${streakPill(streak(h.id),j&&on)}</div>`}
+  return `<div class="row" data-fk="h${esc(h.id)}"><button class="chk ${on?'on':''}${j?' just':''}"${j?jd():''} data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${on?'Desmarcar':'Marcar'} ${esc(h.name)}" aria-pressed="${on}"><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.6l3.9 3.9L18.2 8" pathLength="20"/></svg></button><div class="grow t-open" data-act="habSched" data-id="${esc(h.id)}" role="button" tabindex="0" title="Editar hábito"><div class="t">${esc(h.name)}${exTag(h)}</div></div>${hTime(h,d)?`<span class="pill tm">${hTime(h,d)}</span>`:''}${streakPill(streak(h.id),j&&on)}</div>`}
 function perfectDays(p){return elapsedOf(p).filter(d=>{const on=habitsOn(d);return on.length&&on.every(h=>doneOn(d,h.id))}).length}
 function perfectBanner(){const t=today(),hs=habitsOn(t);if(!hs.length||!hs.every(h=>doneOn(t,h.id)))return '';
   const n=perfectDays(periodAt(t,'mes'));
@@ -1750,7 +1754,7 @@ V.resumen={form:()=>'',dyn(){
     ${ring(ls?lh/g:0,ls?hm(lh):'—','Sueño','',ls?`Sueño: ${fmtH(lh)} de ${g} horas`:'Sueño sin registrar','#sueno')}
     ${ring(b?mm.out/b:0,b?Math.round(mm.out/b*100)+'%':Math.round(mm.out)+'€','Gasto','',b?`Gasto: ${Math.round(mm.out/b*100)} % del presupuesto`:`Gasto del mes: ${money(mm.out)}`,'#dinero')}</div>`;
   // «Tu día»: hábitos y tareas juntos; sin hora primero, luego por hora; lo hecho al final
-  const its=[...tk.pend.map(r=>({k:'t',r,done:false,over:r.date<t,m:toMin(r.time)})),...hs.map(h=>({k:'h',h,done:doneOn(t,h.id),m:toMin(h.time)})),...tk.done.map(r=>({k:'t',r,done:true,m:toMin(r.time)}))];
+  const its=[...tk.pend.map(r=>({k:'t',r,done:false,over:r.date<t,m:toMin(r.time)})),...hs.map(h=>({k:'h',h,done:doneOn(t,h.id),m:toMin(hTime(h,t))})),...tk.done.map(r=>({k:'t',r,done:true,m:toMin(r.time)}))];
   const pend=its.filter(x=>!x.done).sort((a,b)=>(b.over?1:0)-(a.over?1:0)||((a.m==null?-1:a.m)-(b.m==null?-1:b.m))),done=its.filter(x=>x.done);
   const row=x=>x.k==='h'?habitRow(x.h,t):taskRow(x.r,{compact:true});
   const hv=ui.hview==='horas';
@@ -1787,6 +1791,18 @@ function taskRow(r,o={}){const t=today(),over=!r.done&&r.date&&r.date<t,meta=[],
 const CAL={H:52,start:0};
 const DURS=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h']];
 const WD=[['1','L'],['2','M'],['3','X'],['4','J'],['5','V'],['6','S'],['0','D']];
+/* hora del hábito: puede cambiar según el día de la semana (h.times = {0..6: 'HH:MM'}) */
+const hVary=h=>!!(h&&h.times&&typeof h.times==='object'&&Object.values(h.times).some(Boolean));
+function hTime(h,d){if(hVary(h)){const v=h.times[parse(d).getDay()];if(v)return v}return h.time||''}
+function hTimeTxt(h,pre){if(hVary(h)){const ds=habitDays(h),ts=[...new Set(ds.map(x=>h.times[x]||h.time).filter(Boolean))];if(ts.length>1)return 'Hora según el día · '}return h.time?(pre||'')+h.time+' · ':''}
+function habTimeFields(h){const vary=hVary(h),ds=h?habitDays(h):[0,1,2,3,4,5,6],base=(h&&h.time)||'';
+  return `<div class="sh-row"><label class="fld">${h?'Hora':'Hora (opcional)'}<input type="time" name="time" value="${esc(base)}"${vary?' disabled':''}></label><label class="fld">Duración<select name="dur">${DURS.map(([m,l])=>`<option value="${m}"${m===((h&&+h.dur)||30)?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    <label class="hv-tg"><input type="checkbox" name="vary"${vary?' checked':''}><span>Hora distinta según el día</span></label>
+    <div class="hv-days"${vary?'':' hidden'}>${WD.map(([v])=>`<label class="hv-d" data-v="${v}"${ds.includes(+v)?'':' hidden'}><span>${WDN[+v].replace(/^./,c=>c.toUpperCase())}</span><input type="time" name="t_${v}" value="${esc((h&&h.times&&h.times[v])||base)}"></label>`).join('')}</div>`}
+function habTimeData(f,v,days){const out={time:v.time||'',times:null};if(!f.querySelector('[name=vary]').checked)return out;
+  const fd=new FormData(f),t={};days.forEach(d=>{const x=fd.get('t_'+d);if(x)t[d]=x});const vals_=Object.values(t);if(!vals_.length)return {time:'',times:null};
+  const cnt={};vals_.forEach(x=>cnt[x]=(cnt[x]||0)+1);const base=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  if(new Set(vals_).size===1&&vals_.length===days.length)return {time:base,times:null};return {time:base,times:t}}
 const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
 const toMin=t=>{if(!/^\d{1,2}:\d{2}$/.test(t||''))return null;const[h,m]=t.split(':').map(Number);return h*60+m};
 const fromMin=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
@@ -1798,7 +1814,7 @@ function calIdx(){const k=[S.tasks,S.habits,S.habitlog,S.config,today()];const c
 function itemsOn(d){const X=calIdx();if(X.memo.has(d))return X.memo.get(d).slice();const out=[];
   (X.byDate.get(d)||[]).forEach(r=>out.push({k:'t',id:r.id,title:r.title,time:r.time||'',dur:+r.dur||60,done:!!r.done,imp:!!r.imp,tc:(ttype(r)||[])[2]||''}));
   if(d===today())X.over.forEach(r=>out.push({k:'t',id:r.id,title:r.title,time:'',dur:+r.dur||60,done:false,imp:!!r.imp,over:r.date,tc:(ttype(r)||[])[2]||''}));
-  X.hs.filter(h=>h.time&&habitOn(h,d)).forEach(h=>out.push({k:'h',id:h.id,title:h.name,time:h.time,dur:+h.dur||30,done:doneOn(d,h.id)}));
+  X.hs.filter(h=>hTime(h,d)&&habitOn(h,d)).forEach(h=>out.push({k:'h',id:h.id,title:h.name,time:hTime(h,d),dur:+h.dur||30,done:doneOn(d,h.id)}));
   X.memo.set(d,out);return out.slice()}
 // progreso de hábitos de un día (todos los que tocan, tengan hora o no)
 function habDay(d){const X=calIdx(),hs=X.hs.filter(h=>habitOn(h,d));return {n:hs.length,done:hs.filter(h=>doneOn(d,h.id)).length}}
@@ -1871,13 +1887,15 @@ function icsTask(r,alarm){if(!r.date)return '';const m=toMin(r.time),L=['BEGIN:V
   if(m===null){const e=addDays(r.date,1).replace(/-/g,'');L.push('DTSTART;VALUE=DATE:'+r.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+e)}
   else L.push('DTSTART:'+icsLocal(r.date,m),'DTEND:'+icsLocal(r.date,m+(+r.dur||60)));
   L.push('DESCRIPTION:'+icsEsc('Tarea de Astren'));if(alarm&&m!==null&&!r.done)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.title),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
-function icsHabit(h,alarm){const m=toMin(h.time);if(m===null)return '';const ds=habitDays(h);let d=today();for(let i=0;i<7&&!ds.includes(parse(d).getDay());i++)d=addDays(d,1);
+function icsHabit(h,alarm){if(hVary(h)){const g={};habitDays(h).forEach(d=>{const t=h.times[d]||h.time;if(t)(g[t]=g[t]||[]).push(d)});const ks=Object.keys(g);
+    return ks.map((t,i)=>icsHabit1({...h,time:t,days:g[t],times:null,id:h.id+(ks.length>1?'-'+i:'')},alarm)).join('\r\n')}return icsHabit1(h,alarm)}
+function icsHabit1(h,alarm){const m=toMin(h.time);if(m===null)return '';const ds=habitDays(h);let d=today();for(let i=0;i<7&&!ds.includes(parse(d).getDay());i++)d=addDays(d,1);
   const rule=ds.length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+ds.map(x=>BYDAY[x]).join(',');
   const L=['BEGIN:VEVENT','UID:jl-habit-'+h.id+'@juinloks','DTSTAMP:'+icsStamp(),'SUMMARY:'+icsEsc(h.name),'DTSTART:'+icsLocal(d,m),'DTEND:'+icsLocal(d,m+(+h.dur||30)),rule,'DESCRIPTION:'+icsEsc('Hábito de Astren')];
   if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(h.name),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
 function icsCal(evs){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Astren//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Astren',...evs.filter(Boolean),'END:VCALENDAR'].join('\r\n')+'\r\n'}
 function downloadICS(name,text){try{const blob=new Blob([text],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),8000);toast('Abre el archivo para añadirlo a tu calendario')}catch(e){toast('No se pudo crear el archivo de calendario')}}
-function exportAll(){const t=today(),evs=[...habitsSorted().filter(h=>h.time).map(h=>icsHabit(h,true)),...vals('tasks').filter(r=>r.date&&r.date>=t&&!r.done).map(r=>icsTask(r,true))];
+function exportAll(){const t=today(),evs=[...habitsSorted().filter(h=>h.time||hVary(h)).map(h=>icsHabit(h,true)),...vals('tasks').filter(r=>r.date&&r.date>=t&&!r.done).map(r=>icsTask(r,true))];
   if(!evs.length){toast('Pon hora a algún hábito o tarea para poder exportarlo');return}downloadICS('astren.ics',icsCal(evs))}
 
 /* ---------- suscripción automática (una vía: Astren → Calendario de Apple) ---------- */
@@ -2014,7 +2032,7 @@ dyn(){
   const chip=h=>{const on=doneOn(t,h.id),j=justDid('h',h.id+'|'+t);return `<button class="hchip${on?' on':''}${j?' just':''}" data-fk="c${esc(h.id)}" data-act="tog" data-d="${t}" data-h="${h.id}" aria-pressed="${on}" aria-label="${on?'Desmarcar':'Marcar'} ${esc(h.name)}"><span class="chk${on?' on':''}${j?' just':''}"${j?jd():''}>${TKSVG}</span><span class="hc-n">${esc(h.name)}</span>${h.time?`<span class="hc-t">${h.time}</span>`:''}</button>`};
   const card=({h,c,due,pct,st})=>{const open=true;
     return `<section class="panel hcard" aria-label="${esc(h.name)}">
-    <div class="hc-hd"><div class="hc-tt"><h2>${esc(h.name)}${exTag(h)}</h2><span class="muted">${h.time?h.time+' · ':''}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</span></div>
+    <div class="hc-hd"><div class="hc-tt"><h2>${esc(h.name)}${exTag(h)}</h2><span class="muted">${hTimeTxt(h)}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</span></div>
       <div class="hcount">${streakPill(st)}<button class="n-ic" data-act="habSched" data-id="${esc(h.id)}" aria-label="Editar ${esc(h.name)}" title="Editar hábito">${svg(IC.edit)}</button></div></div>
     <div class="hc-pr"><span class="hc-big">${pct}<small>%</small></span><div class="hc-bar"><div class="track"><div class="fill" style="width:${Math.min(100,pct)}%"></div></div><span class="muted">${c} de ${due} ${due===1?'día':'días'} ${cur?'hasta hoy':''}</span></div></div>
     ${open?`<div class="calgrid${month?' mo':' wk'}">${WDL.map(x=>`<span class="wd">${x}</span>`).join('')}${month?'<span></span>'.repeat(off):''}${ds.map(d=>cell(h,d)).join('')}</div>`
@@ -2038,7 +2056,7 @@ function hdetailHTML(){const h0=ui.edit&&S.habits[ui.edit.id],h=h0&&{...h0,id:ui
     <div class="hd-stats"><div><b>${pct}<small>%</small></b><span>este mes</span></div><div><b>${dn}<small>/${due.length}</small></b><span>días hechos</span></div><div><b>${st}</b><span>racha ${svg(IC.flame)}</span></div></div>
     <div class="hd-nav"><button class="pn" data-act="hdm" data-n="-1" aria-label="Mes anterior">‹</button><b>${cap(monthName(m0.slice(0,7)))}</b><button class="pn" data-act="hdm" data-n="1" aria-label="Mes siguiente"${(ui.hdm||0)>=0?' disabled':''}>›</button></div>
     <div class="calgrid mo">${['L','M','X','J','V','S','D'].map(x=>`<span class="wd">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${ds.map(cell).join('')}</div>
-    <p class="muted" style="margin:0;font-size:.84rem">${h.time?'A las '+h.time+' · ':''}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}. Toca un día para marcarlo.</p>
+    <p class="muted" style="margin:0;font-size:.84rem">${hTimeTxt(h,'A las ')}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}. Toca un día para marcarlo.</p>
     <button class="btn big ghost" data-act="habSched" data-id="${esc(h.id)}">${svg(IC.edit)}Editar hábito</button>`}
 
 /* ---------- sueño ---------- */
@@ -2195,7 +2213,7 @@ const SHEETS={
     <div class="ideas sm">${HABIT_IDEAS.map(n=>`<button type="button" class="idea" data-act="fillHabit" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
     <div class="lbl">Qué días</div>
     <div class="chips" role="group" aria-label="Qué días">${WD.map(([v,l])=>`<label class="chip num1"><input type="checkbox" name="days" value="${v}" checked><span>${l}</span></label>`).join('')}</div>
-    <div class="sh-row"><label class="fld">Hora (opcional)<input type="time" name="time"></label><label class="fld">Duración<select name="dur">${DURS.map(([m,l])=>`<option value="${m}"${m===30?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    ${habTimeFields(null)}
     <button class="btn big" type="submit">Crear hábito</button></form>`,
   taskedit:()=>{const r=ui.edit&&S.tasks[ui.edit.id];if(!r)return `<div class="sh-hd"><h2>Tarea</h2>${closeBtn()}</div><p class="muted">Esta tarea ya no existe.</p>`;
     return `<div class="sh-hd"><h2>Editar tarea</h2>${closeBtn()}</div>
@@ -2212,9 +2230,9 @@ const SHEETS={
     <form class="sh-f" data-form="habitslot"><input name="name" required maxlength="60" value="${esc(h.name)}" aria-label="Nombre del hábito" autocomplete="off">
     <div class="lbl">Qué días</div>
     <div class="chips" role="group" aria-label="Qué días">${WD.map(([v,l])=>`<label class="chip num1"><input type="checkbox" name="days" value="${v}"${ds.includes(+v)?' checked':''}><span>${l}</span></label>`).join('')}</div>
-    <div class="sh-row"><label class="fld">Hora<input type="time" name="time" value="${esc(h.time||'')}"></label><label class="fld">Duración<select name="dur">${DURS.map(([m,l])=>`<option value="${m}"${m===(+h.dur||30)?' selected':''}>${l}</option>`).join('')}</select></label></div>
+    ${habTimeFields(h)}
     <button class="btn big" type="submit">Guardar cambios</button>
-    <div class="sh-btns"><button type="button" class="btn ghost" data-act="icsOne">${svg(IC.cal)}Calendario de Apple</button>${h.time?'<button type="button" class="btn ghost" data-act="habClear">Quitar la hora</button>':''}<button type="button" class="btn ghost" data-act="habDel">Borrar hábito</button></div></form>`},
+    <div class="sh-btns"><button type="button" class="btn ghost" data-act="icsOne">${svg(IC.cal)}Calendario de Apple</button>${h.time||hVary(h)?'<button type="button" class="btn ghost" data-act="habClear">Quitar la hora</button>':''}<button type="button" class="btn ghost" data-act="habDel">Borrar hábito</button></div></form>`},
   studygoal:()=>`<div class="sh-hd"><h2>Meta de estudio</h2>${closeBtn()}</div>
     <form class="sh-f" data-form="studygoal"><div class="lbl">Minutos a la semana</div>
     <div class="chips" role="radiogroup">${[60,120,180,300,420,600].map(m=>`<label class="chip"><input type="radio" name="g" value="${m}"${m===(+cfg().studyGoal||180)?' checked':''}><span>${fmtMin(m)}</span></label>`).join('')}</div>
@@ -2243,7 +2261,7 @@ const SHEETS={
   hdetail:()=>hdetailHTML(),
   horder:()=>{const hs=habitsSorted();return `<div class="sh-hd"><h2>Ordenar hábitos</h2>${closeBtn()}</div>
     <p class="muted" style="margin:0;font-size:.88rem">Arrastra desde ${svg(IC.grip,'ic ho-hint')} o usa las flechas. Este orden se usa en Hoy, en Hábitos y en el calendario.</p>
-    <div class="ho-list" id="hoList">${hs.map((h,i)=>`<div class="ho-r" data-id="${esc(h.id)}"><span class="ho-h" aria-hidden="true">${svg(IC.grip)}</span><span class="ho-n">${esc(h.name)}<small>${h.time?h.time+' · ':''}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</small></span>
+    <div class="ho-list" id="hoList">${hs.map((h,i)=>`<div class="ho-r" data-id="${esc(h.id)}"><span class="ho-h" aria-hidden="true">${svg(IC.grip)}</span><span class="ho-n">${esc(h.name)}<small>${hTimeTxt(h)}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</small></span>
       <button class="n-ic" data-act="hoMove" data-d="-1" aria-label="Subir ${esc(h.name)}">${svg(IC.chev,'ic up')}</button><button class="n-ic" data-act="hoMove" data-d="1" aria-label="Bajar ${esc(h.name)}">${svg(IC.chev,'ic dn')}</button></div>`).join('')}</div>
     <button class="btn big" data-act="closeSheet">Listo</button>`},
   ttmanage:()=>`<div class="sh-hd"><h2>Etiquetas de tareas</h2>${closeBtn()}</div>
@@ -2668,6 +2686,10 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('#nTb button,#nTbl
 document.addEventListener('input',e=>{if(e.target.id==='nEd'){noteChanged();requestAnimationFrame(caretVisible);const n=S.notes[NT.note];if(n){clearTimeout(NT.infoT);NT.infoT=setTimeout(()=>{const ed=document.getElementById('nEd');if(ed)renderInfo({...n,id:'_live',updated:'_'+Date.now(),html:ed.innerHTML,folder:n.folder})},400)}}
   else if(e.target.id==='nq'){NT.q=e.target.value;notesRefresh()}});
 document.addEventListener('change',e=>{
+  {const f=e.target.closest&&e.target.closest('form[data-form=habit],form[data-form=habitslot]');if(f&&(e.target.name==='vary'||e.target.name==='days'||e.target.name==='time')){
+    const on=f.querySelector('[name=vary]').checked,box=f.querySelector('.hv-days'),base=f.querySelector('[name=time]');box.hidden=!on;base.disabled=on;
+    if(e.target.name==='vary'&&on)box.querySelectorAll('input[type=time]').forEach(i=>{if(!i.value)i.value=base.value});
+    const ds=new FormData(f).getAll('days');box.querySelectorAll('.hv-d').forEach(l=>l.hidden=!ds.includes(l.dataset.v));return}}
   if(e.target.id==='nMove'&&NT.note&&S.notes[NT.note]){NT.menu=false;if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],folder:e.target.value});toast(e.target.value?'Movida a '+fPath(e.target.value):'Nota sin carpeta')}
   else if(e.target.id==='nParent'&&S.folders[NT.folder]){const v=e.target.value;if(v&&(v===NT.folder||fDesc(NT.folder).includes(v)))return;put('folders',NT.folder,{...S.folders[NT.folder],parent:v});toast(v?'Movida dentro de '+folderName(v):'Ahora es una carpeta principal')}
   else if(e.target.id==='nRename'&&S.folders[NT.folder]){const v=e.target.value.trim();if(v){e.target.blur();put('folders',NT.folder,{...S.folders[NT.folder],name:v});toast('Carpeta renombrada')}}});
@@ -2929,8 +2951,8 @@ document.addEventListener('click',e=>{
   else if(a==='editDone'){const r=S.tasks[ui.edit.id];if(r){const done=!r.done;sfx(done?'check':'uncheck');markJust('t',ui.edit.id);put('tasks',ui.edit.id,{...r,done,doneAt:done?today():''});closeSheet();toast(done?'Tarea hecha':'Tarea pendiente')}}
   else if(a==='editDel'){if(ui.armed==='edit'){ui.armed=null;sfx('delete');del('tasks',ui.edit.id);closeSheet();toast('Tarea borrada')}else{ui.armed='edit';document.getElementById('sheetBody').innerHTML=SHEETS.taskedit()}}
   else if(a==='editHabDone'){const e2=ui.edit,was=doneOn(e2.d,e2.id);sfx(was?'uncheck':'check');markJust('h',e2.id+'|'+e2.d);toggleHabit(e2.d,e2.id);closeSheet();const hs=habitsOn(today());if(!was&&e2.d===today()&&hs.length&&hs.every(h=>doneOn(today(),h.id))){toast('¡Día perfecto! Has completado todos tus hábitos de hoy');confetti()}else toast(was?'Hábito desmarcado':'Hábito hecho')}
-  else if(a==='habClear'){const h=S.habits[ui.edit.id];if(h){put('habits',ui.edit.id,{...h,time:''});closeSheet();toast('Hora quitada')}}
-  else if(a==='icsOne'){const e2=ui.edit;if(e2.k==='t'){const r=S.tasks[e2.id];if(!r||!r.date){toast('Pon una fecha a la tarea primero');return}downloadICS('tarea.ics',icsCal([icsTask({...r,id:e2.id},true)]))}else{const h=S.habits[e2.id];if(!h||!h.time){toast('Pon una hora al hábito primero');return}downloadICS('habito.ics',icsCal([icsHabit({...h,id:e2.id},true)]))}}
+  else if(a==='habClear'){const h=S.habits[ui.edit.id];if(h){put('habits',ui.edit.id,{...h,time:'',times:null});closeSheet();toast('Hora quitada')}}
+  else if(a==='icsOne'){const e2=ui.edit;if(e2.k==='t'){const r=S.tasks[e2.id];if(!r||!r.date){toast('Pon una fecha a la tarea primero');return}downloadICS('tarea.ics',icsCal([icsTask({...r,id:e2.id},true)]))}else{const h=S.habits[e2.id];if(!h||!(h.time||hVary(h))){toast('Pon una hora al hábito primero');return}downloadICS('habito.ics',icsCal([icsHabit({...h,id:e2.id},true)]))}}
   else if(a==='icsAll')exportAll();
   else if(a==='makeFeed')makeFeed();
   else if(a==='feedCopy'){const v=ui.feed||'';(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>{const i=document.getElementById('feedUrl');if(i){i.focus();i.select()}toast('Selecciona el enlace y cópialo')})}
@@ -3065,8 +3087,8 @@ document.addEventListener('submit',e=>{
   else if(k==='taskedit'){const r=S.tasks[ui.edit.id];if(r){put('tasks',ui.edit.id,{...r,title:(v.title||'').trim()||r.title,date:v.date||(v.time?today():''),time:v.time||'',dur:+v.dur||60,imp:!!v.imp,type:v.type||''});closeSheet();toast('Tarea actualizada')}}
   else if(k==='budget'){const v2=Math.max(0,Math.round(+v.budget||0));put('config','main',{...S.config,budget:v2});closeSheet();toast(v2?'Presupuesto: '+money(v2)+' al mes':'Presupuesto quitado')}
   else if(k==='moneyedit'){const r=S.money[ui.edit.id];const amt=Math.round(+v.amount*100)/100;if(!(amt>0)){toast('Escribe una cantidad mayor que cero');return}if(r){put('money',ui.edit.id,{...r,amount:amt,category:v.category,date:v.date||r.date,note:(v.note||'').trim()});closeSheet();toast('Movimiento actualizado')}}
-  else if(k==='habitslot'){const h=S.habits[ui.edit.id];const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}if(h){const name=(v.name||'').trim()||h.name;put('habits',ui.edit.id,{...h,name,time:v.time||'',dur:+v.dur||30,days,goal:days.length});closeSheet();toast('Hábito actualizado')}}
-  else if(k==='habit'){const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}put('habits',uid(),{name:v.name.trim(),goal:days.length,days,time:v.time||'',dur:+v.dur||30,created:new Date().toISOString(),order:Math.max(-1,...vals('habits').map(h=>+h.order||0))+1});f.reset();toast('Hábito añadido')}
+  else if(k==='habitslot'){const h=S.habits[ui.edit.id];const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}if(h){const name=(v.name||'').trim()||h.name;put('habits',ui.edit.id,{...h,name,...habTimeData(f,v,days),dur:+v.dur||30,days,goal:days.length});closeSheet();toast('Hábito actualizado')}}
+  else if(k==='habit'){const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}put('habits',uid(),{name:v.name.trim(),goal:days.length,days,...habTimeData(f,v,days),dur:+v.dur||30,created:new Date().toISOString(),order:Math.max(-1,...vals('habits').map(h=>+h.order||0))+1});f.reset();f.querySelector('.hv-days').hidden=true;f.querySelector('[name=time]').disabled=false;toast('Hábito añadido')}
   else if(k==='sleep'){if(v.orig&&v.orig!==v.date&&S.sleep[v.orig])del('sleep',v.orig);put('sleep',v.date,{bed:v.bed,wake:v.wake,quality:+v.quality,note:v.note.trim()});f.note.value='';ui.edit=null;if(f.closest('#sheet'))closeSheet();showDate(v.date);toast(`Noche guardada: ${fmtH(sleepHours(v.bed,v.wake))}`)}
   else if(k==='money'){const amt=Math.round(+v.amount*100)/100;if(!(amt>0)){toast('Escribe una cantidad mayor que cero');return}
     put('money',uid(),{date:v.date,type:ui.moneyType,amount:amt,category:v.category,note:v.note.trim()});f.amount.value='';f.note.value='';showDate(v.date);toast((ui.moneyType==='gasto'?'Gasto':'Ingreso')+' guardado')}
@@ -3100,8 +3122,10 @@ document.addEventListener('submit',e=>{
     const k=x.ev.dataset.k,id=x.ev.dataset.id;
     if(k==='t'){const r=S.tasks[id];if(!r)return renderDyn();const ch=x.rs?{dur:x.ne-x.s}:{time:fromMin(x.ns),date:x.d};
       if((x.rs&&x.ne-x.s===+r.dur)||(!x.rs&&ch.time===r.time&&ch.date===r.date))return renderDyn();sfx('success');put('tasks',id,{...r,...ch});toast(x.rs?'Duración: '+(x.ne-x.s)+' min':'Movida a las '+ch.time+(ch.date!==r.date?' · '+shortDate(ch.date):''))}
-    else{const h=S.habits[id];if(!h)return renderDyn();const ch=x.rs?{dur:x.ne-x.s}:{time:fromMin(x.ns)};
-      if((x.rs&&ch.dur===(+h.dur||30))||(!x.rs&&ch.time===h.time))return renderDyn();sfx('success');put('habits',id,{...h,...ch});toast(x.rs?'Duración: '+ch.dur+' min':h.name+' ahora a las '+ch.time)}};
+    else{const h=S.habits[id];if(!h)return renderDyn();const ch=x.rs?{dur:x.ne-x.s}:{time:fromMin(x.ns)};const dd=x.d||today(),cur=hTime(h,dd);
+      if((x.rs&&ch.dur===(+h.dur||30))||(!x.rs&&ch.time===cur))return renderDyn();sfx('success');
+      if(!x.rs&&hVary(h)){const dw=parse(dd).getDay();put('habits',id,{...h,times:{...h.times,[dw]:ch.time}});toast(h.name+' los '+WDN[dw]+' a las '+ch.time);return}
+      put('habits',id,{...h,...ch});toast(x.rs?'Duración: '+ch.dur+' min':h.name+' ahora a las '+ch.time)}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',e=>{if(g&&!g.on)end(e);else if(g&&e.pointerId===g.id)end(e)})})();
 
 /* tareas sin hora: arrastrarlas a una franja les pone esa hora */
