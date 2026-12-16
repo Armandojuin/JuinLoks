@@ -631,7 +631,8 @@ i.tbt{font-style:italic;font-family:Georgia,serif}
 .sh-f input[type=time]:disabled{opacity:.4}
 .hv-tg{display:flex;align-items:center;gap:10px;font-size:.92rem;cursor:pointer;padding:2px 0}.hv-tg input{width:20px;height:20px;accent-color:var(--accent);margin:0}
 .hv-days{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}.hv-days[hidden],.hv-d[hidden]{display:none}
-.hv-d{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.92rem}.hv-d input{width:auto;min-width:120px;padding:6px 10px}
+.hv-d{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;font-size:.92rem}.hv-d input,.hv-d select{width:auto;min-width:0;padding:6px 8px}.hv-d input{min-width:104px}
+.sh-f select:disabled{opacity:.4}
 .opt.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:68px;padding:0 18px;text-align:left}
 .opt.wide .ow{display:grid;gap:2px;margin:0;font-size:.95rem;color:var(--ink)}
 .opt.wide .ow span{font-size:.75rem;color:var(--muted);font-weight:400}
@@ -1791,18 +1792,26 @@ function taskRow(r,o={}){const t=today(),over=!r.done&&r.date&&r.date<t,meta=[],
 const CAL={H:52,start:0};
 const DURS=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 h'],[90,'1 h 30'],[120,'2 h'],[180,'3 h']];
 const WD=[['1','L'],['2','M'],['3','X'],['4','J'],['5','V'],['6','S'],['0','D']];
-/* hora del hábito: puede cambiar según el día de la semana (h.times = {0..6: 'HH:MM'}) */
-const hVary=h=>!!(h&&h.times&&typeof h.times==='object'&&Object.values(h.times).some(Boolean));
-function hTime(h,d){if(hVary(h)){const v=h.times[parse(d).getDay()];if(v)return v}return h.time||''}
-function hTimeTxt(h,pre){if(hVary(h)){const ds=habitDays(h),ts=[...new Set(ds.map(x=>h.times[x]||h.time).filter(Boolean))];if(ts.length>1)return 'Hora según el día · '}return h.time?(pre||'')+h.time+' · ':''}
-function habTimeFields(h){const vary=hVary(h),ds=h?habitDays(h):[0,1,2,3,4,5,6],base=(h&&h.time)||'';
-  return `<div class="sh-row"><label class="fld">${h?'Hora':'Hora (opcional)'}<input type="time" name="time" value="${esc(base)}"${vary?' disabled':''}></label><label class="fld">Duración<select name="dur">${DURS.map(([m,l])=>`<option value="${m}"${m===((h&&+h.dur)||30)?' selected':''}>${l}</option>`).join('')}</select></label></div>
-    <label class="hv-tg"><input type="checkbox" name="vary"${vary?' checked':''}><span>Hora distinta según el día</span></label>
-    <div class="hv-days"${vary?'':' hidden'}>${WD.map(([v])=>`<label class="hv-d" data-v="${v}"${ds.includes(+v)?'':' hidden'}><span>${WDN[+v].replace(/^./,c=>c.toUpperCase())}</span><input type="time" name="t_${v}" value="${esc((h&&h.times&&h.times[v])||base)}"></label>`).join('')}</div>`}
-function habTimeData(f,v,days){const out={time:v.time||'',times:null};if(!f.querySelector('[name=vary]').checked)return out;
-  const fd=new FormData(f),t={};days.forEach(d=>{const x=fd.get('t_'+d);if(x)t[d]=x});const vals_=Object.values(t);if(!vals_.length)return {time:'',times:null};
-  const cnt={};vals_.forEach(x=>cnt[x]=(cnt[x]||0)+1);const base=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-  if(new Set(vals_).size===1&&vals_.length===days.length)return {time:base,times:null};return {time:base,times:t}}
+/* hora y duración del hábito: pueden cambiar según el día de la semana (h.times = {0..6:'HH:MM'}, h.durs = {0..6:min}) */
+const hObj=o=>!!(o&&typeof o==='object'&&Object.values(o).some(Boolean));
+const hVary=h=>!!(h&&(hObj(h.times)||hObj(h.durs)));
+function hTime(h,d){const v=h&&hObj(h.times)&&h.times[parse(d).getDay()];return v||(h&&h.time)||''}
+function hDur(h,d){const v=h&&hObj(h.durs)&&+h.durs[parse(d).getDay()];return v||+(h&&h.dur)||30}
+const hTimeD=(h,dw)=>(hObj(h.times)&&h.times[dw])||h.time||'',hDurD=(h,dw)=>(hObj(h.durs)&&+h.durs[dw])||+h.dur||30;
+function hTimeTxt(h,pre){if(hVary(h)){const ds=habitDays(h),ts=new Set(ds.map(x=>hTimeD(h,x))),us=new Set(ds.map(x=>hDurD(h,x)));
+    if(ts.size>1&&us.size>1)return 'Hora y duración según el día · ';if(ts.size>1)return 'Hora según el día · ';if(us.size>1)return (h.time?(pre||'')+h.time+' · ':'')+'duración según el día · '}
+  return h.time?(pre||'')+h.time+' · ':''}
+const durOpts=(cur)=>{const c=+cur||30,L=DURS.some(([m])=>m===c)?DURS:[...DURS,[c,fmtMin?fmtMin(c):c+' min']].sort((a,b)=>a[0]-b[0]);return L.map(([m,l])=>`<option value="${m}"${m===c?' selected':''}>${l}</option>`).join('')};
+function habTimeFields(h){const vary=hVary(h),ds=h?habitDays(h):[0,1,2,3,4,5,6],base=(h&&h.time)||'',bd=(h&&+h.dur)||30;
+  return `<div class="sh-row"><label class="fld">${h?'Hora':'Hora (opcional)'}<input type="time" name="time" value="${esc(base)}"${vary?' disabled':''}></label><label class="fld">Duración<select name="dur"${vary?' disabled':''}>${durOpts(bd)}</select></label></div>
+    <label class="hv-tg"><input type="checkbox" name="vary"${vary?' checked':''}><span>Hora y duración distintas según el día</span></label>
+    <div class="hv-days"${vary?'':' hidden'}>${WD.map(([v])=>`<div class="hv-d" data-v="${v}"${ds.includes(+v)?'':' hidden'}><span>${WDN[+v].replace(/^./,c=>c.toUpperCase())}</span><input type="time" name="t_${v}" aria-label="Hora del ${WDN[+v]}" value="${esc(h?hTimeD(h,v):'')}"><select name="u_${v}" aria-label="Duración del ${WDN[+v]}">${durOpts(h?hDurD(h,v):bd)}</select></div>`).join('')}</div>`}
+const mode_=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]};
+function habTimeData(f,v,days){if(!f.querySelector('[name=vary]').checked)return {time:v.time||'',dur:+v.dur||30,times:null,durs:null};
+  const fd=new FormData(f),t={},u={};days.forEach(d=>{const x=fd.get('t_'+d);if(x)t[d]=x;u[d]=+fd.get('u_'+d)||30});
+  const tv=Object.values(t),uv=Object.values(u),time=tv.length?mode_(tv):'',dur=+mode_(uv)||30;
+  const sameT=new Set(tv).size<=1&&(tv.length===days.length||!tv.length),sameU=new Set(uv).size<=1;
+  return {time,dur,times:sameT?null:t,durs:sameU?null:u}}
 const BYDAY=['SU','MO','TU','WE','TH','FR','SA'];
 const toMin=t=>{if(!/^\d{1,2}:\d{2}$/.test(t||''))return null;const[h,m]=t.split(':').map(Number);return h*60+m};
 const fromMin=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
@@ -1814,7 +1823,7 @@ function calIdx(){const k=[S.tasks,S.habits,S.habitlog,S.config,today()];const c
 function itemsOn(d){const X=calIdx();if(X.memo.has(d))return X.memo.get(d).slice();const out=[];
   (X.byDate.get(d)||[]).forEach(r=>out.push({k:'t',id:r.id,title:r.title,time:r.time||'',dur:+r.dur||60,done:!!r.done,imp:!!r.imp,tc:(ttype(r)||[])[2]||''}));
   if(d===today())X.over.forEach(r=>out.push({k:'t',id:r.id,title:r.title,time:'',dur:+r.dur||60,done:false,imp:!!r.imp,over:r.date,tc:(ttype(r)||[])[2]||''}));
-  X.hs.filter(h=>hTime(h,d)&&habitOn(h,d)).forEach(h=>out.push({k:'h',id:h.id,title:h.name,time:hTime(h,d),dur:+h.dur||30,done:doneOn(d,h.id)}));
+  X.hs.filter(h=>hTime(h,d)&&habitOn(h,d)).forEach(h=>out.push({k:'h',id:h.id,title:h.name,time:hTime(h,d),dur:hDur(h,d),done:doneOn(d,h.id)}));
   X.memo.set(d,out);return out.slice()}
 // progreso de hábitos de un día (todos los que tocan, tengan hora o no)
 function habDay(d){const X=calIdx(),hs=X.hs.filter(h=>habitOn(h,d));return {n:hs.length,done:hs.filter(h=>doneOn(d,h.id)).length}}
@@ -1887,8 +1896,8 @@ function icsTask(r,alarm){if(!r.date)return '';const m=toMin(r.time),L=['BEGIN:V
   if(m===null){const e=addDays(r.date,1).replace(/-/g,'');L.push('DTSTART;VALUE=DATE:'+r.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+e)}
   else L.push('DTSTART:'+icsLocal(r.date,m),'DTEND:'+icsLocal(r.date,m+(+r.dur||60)));
   L.push('DESCRIPTION:'+icsEsc('Tarea de Astren'));if(alarm&&m!==null&&!r.done)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(r.title),'TRIGGER:-PT10M','END:VALARM');L.push('END:VEVENT');return L.join('\r\n')}
-function icsHabit(h,alarm){if(hVary(h)){const g={};habitDays(h).forEach(d=>{const t=h.times[d]||h.time;if(t)(g[t]=g[t]||[]).push(d)});const ks=Object.keys(g);
-    return ks.map((t,i)=>icsHabit1({...h,time:t,days:g[t],times:null,id:h.id+(ks.length>1?'-'+i:'')},alarm)).join('\r\n')}return icsHabit1(h,alarm)}
+function icsHabit(h,alarm){if(hVary(h)){const g={};habitDays(h).forEach(d=>{const t=hTimeD(h,d);if(t){const k=t+'|'+hDurD(h,d);(g[k]=g[k]||[]).push(d)}});const ks=Object.keys(g);
+    return ks.map((k,i)=>icsHabit1({...h,time:k.split('|')[0],dur:+k.split('|')[1],days:g[k],times:null,durs:null,id:h.id+(ks.length>1?'-'+i:'')},alarm)).join('\r\n')}return icsHabit1(h,alarm)}
 function icsHabit1(h,alarm){const m=toMin(h.time);if(m===null)return '';const ds=habitDays(h);let d=today();for(let i=0;i<7&&!ds.includes(parse(d).getDay());i++)d=addDays(d,1);
   const rule=ds.length===7?'RRULE:FREQ=DAILY':'RRULE:FREQ=WEEKLY;BYDAY='+ds.map(x=>BYDAY[x]).join(',');
   const L=['BEGIN:VEVENT','UID:jl-habit-'+h.id+'@juinloks','DTSTAMP:'+icsStamp(),'SUMMARY:'+icsEsc(h.name),'DTSTART:'+icsLocal(d,m),'DTEND:'+icsLocal(d,m+(+h.dur||30)),rule,'DESCRIPTION:'+icsEsc('Hábito de Astren')];
@@ -2687,8 +2696,8 @@ document.addEventListener('input',e=>{if(e.target.id==='nEd'){noteChanged();requ
   else if(e.target.id==='nq'){NT.q=e.target.value;notesRefresh()}});
 document.addEventListener('change',e=>{
   {const f=e.target.closest&&e.target.closest('form[data-form=habit],form[data-form=habitslot]');if(f&&(e.target.name==='vary'||e.target.name==='days'||e.target.name==='time')){
-    const on=f.querySelector('[name=vary]').checked,box=f.querySelector('.hv-days'),base=f.querySelector('[name=time]');box.hidden=!on;base.disabled=on;
-    if(e.target.name==='vary'&&on)box.querySelectorAll('input[type=time]').forEach(i=>{if(!i.value)i.value=base.value});
+    const on=f.querySelector('[name=vary]').checked,box=f.querySelector('.hv-days'),base=f.querySelector('[name=time]'),bdur=f.querySelector('[name=dur]');box.hidden=!on;base.disabled=on;bdur.disabled=on;
+    if(e.target.name==='vary'&&on){box.querySelectorAll('input[type=time]').forEach(i=>{if(!i.value)i.value=base.value});box.querySelectorAll('select').forEach(sl=>{sl.value=bdur.value})}
     const ds=new FormData(f).getAll('days');box.querySelectorAll('.hv-d').forEach(l=>l.hidden=!ds.includes(l.dataset.v));return}}
   if(e.target.id==='nMove'&&NT.note&&S.notes[NT.note]){NT.menu=false;if(NT.dirty)saveNote();put('notes',NT.note,{...S.notes[NT.note],folder:e.target.value});toast(e.target.value?'Movida a '+fPath(e.target.value):'Nota sin carpeta')}
   else if(e.target.id==='nParent'&&S.folders[NT.folder]){const v=e.target.value;if(v&&(v===NT.folder||fDesc(NT.folder).includes(v)))return;put('folders',NT.folder,{...S.folders[NT.folder],parent:v});toast(v?'Movida dentro de '+folderName(v):'Ahora es una carpeta principal')}
@@ -3087,8 +3096,8 @@ document.addEventListener('submit',e=>{
   else if(k==='taskedit'){const r=S.tasks[ui.edit.id];if(r){put('tasks',ui.edit.id,{...r,title:(v.title||'').trim()||r.title,date:v.date||(v.time?today():''),time:v.time||'',dur:+v.dur||60,imp:!!v.imp,type:v.type||''});closeSheet();toast('Tarea actualizada')}}
   else if(k==='budget'){const v2=Math.max(0,Math.round(+v.budget||0));put('config','main',{...S.config,budget:v2});closeSheet();toast(v2?'Presupuesto: '+money(v2)+' al mes':'Presupuesto quitado')}
   else if(k==='moneyedit'){const r=S.money[ui.edit.id];const amt=Math.round(+v.amount*100)/100;if(!(amt>0)){toast('Escribe una cantidad mayor que cero');return}if(r){put('money',ui.edit.id,{...r,amount:amt,category:v.category,date:v.date||r.date,note:(v.note||'').trim()});closeSheet();toast('Movimiento actualizado')}}
-  else if(k==='habitslot'){const h=S.habits[ui.edit.id];const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}if(h){const name=(v.name||'').trim()||h.name;put('habits',ui.edit.id,{...h,name,...habTimeData(f,v,days),dur:+v.dur||30,days,goal:days.length});closeSheet();toast('Hábito actualizado')}}
-  else if(k==='habit'){const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}put('habits',uid(),{name:v.name.trim(),goal:days.length,days,...habTimeData(f,v,days),dur:+v.dur||30,created:new Date().toISOString(),order:Math.max(-1,...vals('habits').map(h=>+h.order||0))+1});f.reset();f.querySelector('.hv-days').hidden=true;f.querySelector('[name=time]').disabled=false;toast('Hábito añadido')}
+  else if(k==='habitslot'){const h=S.habits[ui.edit.id];const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}if(h){const name=(v.name||'').trim()||h.name;put('habits',ui.edit.id,{...h,name,...habTimeData(f,v,days),days,goal:days.length});closeSheet();toast('Hábito actualizado')}}
+  else if(k==='habit'){const days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Elige al menos un día');return}put('habits',uid(),{name:v.name.trim(),goal:days.length,days,...habTimeData(f,v,days),created:new Date().toISOString(),order:Math.max(-1,...vals('habits').map(h=>+h.order||0))+1});f.reset();f.querySelector('.hv-days').hidden=true;f.querySelector('[name=time]').disabled=false;f.querySelector('[name=dur]').disabled=false;toast('Hábito añadido')}
   else if(k==='sleep'){if(v.orig&&v.orig!==v.date&&S.sleep[v.orig])del('sleep',v.orig);put('sleep',v.date,{bed:v.bed,wake:v.wake,quality:+v.quality,note:v.note.trim()});f.note.value='';ui.edit=null;if(f.closest('#sheet'))closeSheet();showDate(v.date);toast(`Noche guardada: ${fmtH(sleepHours(v.bed,v.wake))}`)}
   else if(k==='money'){const amt=Math.round(+v.amount*100)/100;if(!(amt>0)){toast('Escribe una cantidad mayor que cero');return}
     put('money',uid(),{date:v.date,type:ui.moneyType,amount:amt,category:v.category,note:v.note.trim()});f.amount.value='';f.note.value='';showDate(v.date);toast((ui.moneyType==='gasto'?'Gasto':'Ingreso')+' guardado')}
@@ -3123,8 +3132,10 @@ document.addEventListener('submit',e=>{
     if(k==='t'){const r=S.tasks[id];if(!r)return renderDyn();const ch=x.rs?{dur:x.ne-x.s}:{time:fromMin(x.ns),date:x.d};
       if((x.rs&&x.ne-x.s===+r.dur)||(!x.rs&&ch.time===r.time&&ch.date===r.date))return renderDyn();sfx('success');put('tasks',id,{...r,...ch});toast(x.rs?'Duración: '+(x.ne-x.s)+' min':'Movida a las '+ch.time+(ch.date!==r.date?' · '+shortDate(ch.date):''))}
     else{const h=S.habits[id];if(!h)return renderDyn();const ch=x.rs?{dur:x.ne-x.s}:{time:fromMin(x.ns)};const dd=x.d||today(),cur=hTime(h,dd);
-      if((x.rs&&ch.dur===(+h.dur||30))||(!x.rs&&ch.time===cur))return renderDyn();sfx('success');
-      if(!x.rs&&hVary(h)){const dw=parse(dd).getDay();put('habits',id,{...h,times:{...h.times,[dw]:ch.time}});toast(h.name+' los '+WDN[dw]+' a las '+ch.time);return}
+      if((x.rs&&ch.dur===hDur(h,dd))||(!x.rs&&ch.time===cur))return renderDyn();sfx('success');
+      if(hVary(h)){const dw=parse(dd).getDay(),ds=habitDays(h);
+        if(x.rs){const u={};ds.forEach(k=>u[k]=hDurD(h,k));u[dw]=ch.dur;put('habits',id,{...h,durs:u});toast(h.name+': '+ch.dur+' min los '+WDN[dw])}
+        else{const t={};ds.forEach(k=>t[k]=hTimeD(h,k));t[dw]=ch.time;put('habits',id,{...h,times:t});toast(h.name+' los '+WDN[dw]+' a las '+ch.time)}return}
       put('habits',id,{...h,...ch});toast(x.rs?'Duración: '+ch.dur+' min':h.name+' ahora a las '+ch.time)}};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',e=>{if(g&&!g.on)end(e);else if(g&&e.pointerId===g.id)end(e)})})();
 

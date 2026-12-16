@@ -69,7 +69,7 @@ begin
     l := l || array['DESCRIPTION:Tarea de Astren', 'END:VEVENT'];
   end loop;
 
-  -- Hábitos con hora (se repiten los días elegidos; si la hora cambia según el día, un evento por cada hora)
+  -- Hábitos con hora (se repiten los días elegidos; si la hora o la duración cambian según el día, un evento por cada combinación)
   for r in
     select id, data from entries
     where user_id = uid and col = 'habits' and not deleted
@@ -78,16 +78,18 @@ begin
     select coalesce(array_agg(x::int order by x::int), array[0,1,2,3,4,5,6]) into days
     from jsonb_array_elements_text(
       case when jsonb_typeof(r.data->'days') = 'array' then r.data->'days' else '[]'::jsonb end) x;
-    dur := coalesce(nullif(r.data->>'dur', '')::int, 30);
     n := 0;
     for g in
-      select q.tm, array_agg(q.x order by q.x) as ds
+      select q.tm, q.du, array_agg(q.x order by q.x) as ds
       from (select x, coalesce(case when jsonb_typeof(r.data->'times') = 'object'
                                     then nullif(r.data->'times'->>(x::text), '') end,
-                               r.data->>'time') as tm
+                               r.data->>'time') as tm,
+                      coalesce(case when jsonb_typeof(r.data->'durs') = 'object'
+                                    then nullif(r.data->'durs'->>(x::text), '')::int end,
+                               nullif(r.data->>'dur', '')::int, 30) as du
             from unnest(days) x) q
       where coalesce(q.tm, '') ~ '^\d{1,2}:\d{2}$'
-      group by q.tm
+      group by q.tm, q.du
       order by min(q.x)
     loop
       n := n + 1;
@@ -97,6 +99,7 @@ begin
         d := d + 1;
       end loop;
       st   := d + g.tm::time;
+      dur  := g.du;
       rule := case when array_length(g.ds, 1) = 7 then 'RRULE:FREQ=DAILY'
                    else 'RRULE:FREQ=WEEKLY;BYDAY=' || (select string_agg(wd[x + 1], ',') from unnest(g.ds) x) end;
       l := l || array['BEGIN:VEVENT', 'UID:jl-habit-' || r.id || case when n > 1 then '-' || n else '' end || '@juinloks',
