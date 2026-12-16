@@ -1,4 +1,4 @@
--- JuinLoks · calendario para suscribirse desde el Calendario de Apple (o Google Calendar).
+-- Astren (antes JuinLoks) · calendario para suscribirse desde el Calendario de Apple (o Google Calendar).
 -- Pega todo este texto en Supabase → SQL Editor → New query y pulsa "Run". Solo hace falta una vez.
 
 -- 1. Un enlace secreto por persona
@@ -35,10 +35,12 @@ declare
   days  int[];
   d     date;
   rule  text;
+  g     record;
+  n     int;
   wd    text[] := array['SU','MO','TU','WE','TH','FR','SA'];
   stamp text := to_char(now() at time zone 'utc', 'YYYYMMDD"T"HH24MISS"Z"');
-  l     text[] := array['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JuinLoks//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',
-                        'X-WR-CALNAME:JuinLoks','REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H'];
+  l     text[] := array['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Astren//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+                        'X-WR-CALNAME:Astren','REFRESH-INTERVAL;VALUE=DURATION:PT1H','X-PUBLISHED-TTL:PT1H'];
 begin
   select user_id into uid from calendar_feeds where token = t;
   if uid is null or t is null or length(t) < 20 then
@@ -64,32 +66,46 @@ begin
       l := l || array['DTSTART;VALUE=DATE:' || to_char((r.data->>'date')::date, 'YYYYMMDD'),
                       'DTEND;VALUE=DATE:'   || to_char((r.data->>'date')::date + 1, 'YYYYMMDD')];
     end if;
-    l := l || array['DESCRIPTION:Tarea de JuinLoks', 'END:VEVENT'];
+    l := l || array['DESCRIPTION:Tarea de Astren', 'END:VEVENT'];
   end loop;
 
-  -- Hábitos con hora (se repiten los días elegidos)
+  -- Hábitos con hora (se repiten los días elegidos; si la hora cambia según el día, un evento por cada hora)
   for r in
     select id, data from entries
     where user_id = uid and col = 'habits' and not deleted
-      and coalesce(data->>'time', '') ~ '^\d{1,2}:\d{2}$'
+      and (coalesce(data->>'time', '') ~ '^\d{1,2}:\d{2}$' or jsonb_typeof(data->'times') = 'object')
   loop
     select coalesce(array_agg(x::int order by x::int), array[0,1,2,3,4,5,6]) into days
     from jsonb_array_elements_text(
       case when jsonb_typeof(r.data->'days') = 'array' then r.data->'days' else '[]'::jsonb end) x;
-    d := coalesce(nullif(left(r.data->>'created', 10), '')::date, current_date);
-    for i in 1..7 loop
-      exit when extract(dow from d)::int = any(days);
-      d := d + 1;
+    dur := coalesce(nullif(r.data->>'dur', '')::int, 30);
+    n := 0;
+    for g in
+      select q.tm, array_agg(q.x order by q.x) as ds
+      from (select x, coalesce(case when jsonb_typeof(r.data->'times') = 'object'
+                                    then nullif(r.data->'times'->>(x::text), '') end,
+                               r.data->>'time') as tm
+            from unnest(days) x) q
+      where coalesce(q.tm, '') ~ '^\d{1,2}:\d{2}$'
+      group by q.tm
+      order by min(q.x)
+    loop
+      n := n + 1;
+      d := coalesce(nullif(left(r.data->>'created', 10), '')::date, current_date);
+      for i in 1..7 loop
+        exit when extract(dow from d)::int = any(g.ds);
+        d := d + 1;
+      end loop;
+      st   := d + g.tm::time;
+      rule := case when array_length(g.ds, 1) = 7 then 'RRULE:FREQ=DAILY'
+                   else 'RRULE:FREQ=WEEKLY;BYDAY=' || (select string_agg(wd[x + 1], ',') from unnest(g.ds) x) end;
+      l := l || array['BEGIN:VEVENT', 'UID:jl-habit-' || r.id || case when n > 1 then '-' || n else '' end || '@juinloks',
+                      'DTSTAMP:' || stamp,
+                      'SUMMARY:' || jl_ics_esc(coalesce(r.data->>'name', 'Hábito')),
+                      'DTSTART:' || to_char(st, 'YYYYMMDD"T"HH24MISS'),
+                      'DTEND:'   || to_char(st + make_interval(mins => dur), 'YYYYMMDD"T"HH24MISS'),
+                      rule, 'DESCRIPTION:Hábito de Astren', 'END:VEVENT'];
     end loop;
-    st   := d + (r.data->>'time')::time;
-    dur  := coalesce(nullif(r.data->>'dur', '')::int, 30);
-    rule := case when array_length(days, 1) = 7 then 'RRULE:FREQ=DAILY'
-                 else 'RRULE:FREQ=WEEKLY;BYDAY=' || (select string_agg(wd[x + 1], ',') from unnest(days) x) end;
-    l := l || array['BEGIN:VEVENT', 'UID:jl-habit-' || r.id || '@juinloks', 'DTSTAMP:' || stamp,
-                    'SUMMARY:' || jl_ics_esc(coalesce(r.data->>'name', 'Hábito')),
-                    'DTSTART:' || to_char(st, 'YYYYMMDD"T"HH24MISS'),
-                    'DTEND:'   || to_char(st + make_interval(mins => dur), 'YYYYMMDD"T"HH24MISS'),
-                    rule, 'DESCRIPTION:Hábito de JuinLoks', 'END:VEVENT'];
   end loop;
 
   l := l || array['END:VCALENDAR'];
