@@ -405,9 +405,9 @@ body.noscroll{overflow:hidden}
   @keyframes jlglow{0%{transform:scale(.97);opacity:0}40%{transform:scale(1.01);opacity:1}100%{transform:scale(1)}}
 }
 .brand.mini{display:inline-flex;align-items:center;gap:6px}
-.lmark{width:26px;height:24px;flex:none}
+.lmark{width:24px;height:24px;flex:none}
 .authlogo{display:grid;justify-items:center;gap:6px}
-.lmark.big{width:96px;height:86px}
+.lmark.big{width:96px;height:96px;filter:drop-shadow(0 14px 30px rgba(0,0,0,.35))}
 /* ---------- tonos de fondo ---------- */
 :root[data-mode="dark"][data-tone="grafito"]{--bg:#18181b; --surface:#212125; --surface2:#2a2a2f; --sunk:#313137; --line:#3a3a41; --muted:#a8a8b2}
 :root[data-mode="dark"][data-tone="noche"]{--bg:#0a0f1c; --surface:#0f1626; --surface2:#162035; --sunk:#1b263e; --line:#26324e; --muted:#97a3bd}
@@ -866,22 +866,21 @@ body.n-full-note .n-tb{justify-content:center}
 .splash.skip{animation:jlSpOut .3s ease forwards}
 .splash-in{display:grid;justify-items:center;gap:20px;animation:jlSpZoom .38s cubic-bezier(.4,0,.2,1) 1.5s forwards}
 .splash.skip .splash-in{animation:jlSpZoom .3s ease forwards}
-.splash svg{width:min(44vw,200px);height:auto;overflow:visible;animation:jlSpGlow .7s ease .5s both}
+.splash svg{width:min(62vw,260px);height:auto;overflow:visible;animation:jlSpGlow .7s ease .5s both}
 .sp-word{display:flex;overflow:hidden;font:700 clamp(2.1rem,9vw,3rem)/1.15 var(--f-display);letter-spacing:-.045em;color:var(--ink)}
 .sp-word span{display:inline-block;animation:jlSpWord .45s var(--e-out) .55s both}
 .sp-tag{margin-top:-10px;font:500 clamp(1rem,4.4vw,1.25rem)/1.3 var(--f-body);color:var(--muted);letter-spacing:.01em;animation:jlSpTag .5s var(--e-out) .78s both}
 @keyframes jlSpTag{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
 @keyframes jlSpDraw{to{stroke-dashoffset:0}}
 :root{--lg1:color-mix(in oklab,var(--accent) 55%,#fff);--lg2:var(--accent)}:root.brand-ac{--lg1:#4fc3ff;--lg2:#2348ff}
-.am-dots{fill:var(--ink)}.am-star{fill:var(--amg)}.am-glow{opacity:0}
-[data-mode="dark"] .am-star{fill:#fff}[data-mode="dark"] .am-glow{opacity:1}
-.sp-mark .am-hz,.sp-mark .am-pt{stroke-dasharray:100;stroke-dashoffset:100}
-.sp-mark .am-hz{animation:jlSpDraw .5s cubic-bezier(.65,0,.25,1) forwards}
-.sp-mark .am-pt{animation:jlSpDraw .42s cubic-bezier(.65,0,.25,1) .12s forwards}
-.sp-mark .am-dots circle{transform-box:fill-box;transform-origin:center;animation:jlSpPop .3s cubic-bezier(.2,.9,.3,1.5) both}
-.sp-mark .am-dots circle:nth-child(1){animation-delay:.14s}.sp-mark .am-dots circle:nth-child(2){animation-delay:.24s}.sp-mark .am-dots circle:nth-child(3){animation-delay:.32s}
-.sp-mark .am-star{transform-box:fill-box;transform-origin:center;animation:jlSpStar .5s cubic-bezier(.2,.9,.3,1.3) .4s both}
-.sp-mark .am-glow{transform-box:fill-box;transform-origin:center;animation:jlSpPop .6s ease .45s both}
+.hz-mark{--hz:var(--ink)}.hz-halo,.hz-glow{opacity:0}
+[data-mode="dark"] .hz-mark{--hz:#fff}[data-mode="dark"] .hz-halo{opacity:1}[data-mode="dark"] .hz-glow{opacity:.8}
+.sp-mark .hz-line,.sp-mark .hz-glow{transform-box:fill-box;transform-origin:center;animation:hzGrow .85s cubic-bezier(.6,0,.2,1) .1s both}
+.sp-mark .hz-glow{animation-delay:.2s}
+.sp-mark .hz-halo{transform-box:fill-box;transform-origin:center;animation:hzHalo .7s cubic-bezier(.2,.9,.3,1.2) .55s both}
+@keyframes hzGrow{0%{transform:scaleX(0)}12%{transform:scaleX(.04)}100%{transform:scaleX(1)}}
+@keyframes hzHalo{from{transform:scale(.3)}}
+.ht-tile{stroke:rgba(255,255,255,.14);stroke-width:14}
 @keyframes jlSpPop{from{opacity:0;transform:scale(0)}}
 @keyframes jlSpStar{from{opacity:0;transform:scale(0) rotate(-90deg)}}
 @keyframes jlSpGlow{0%{filter:none}45%{filter:drop-shadow(0 0 26px var(--glow))}100%{filter:drop-shadow(0 0 10px var(--glow-soft))}}
@@ -1142,7 +1141,7 @@ a.btn{text-decoration:none}
 @keyframes jlOnbCard{from{transform:translateY(30px) scale(.96);opacity:0}}
 .onb-skip{position:absolute;top:14px;right:16px;border:0;background:none;color:var(--muted);font:600 .85rem var(--f-body);cursor:pointer;padding:6px}
 .onb-body{display:grid;gap:12px;text-align:center;justify-items:center}.onb-body h2{margin:0;font:700 1.6rem/1.15 var(--f-display);letter-spacing:-.03em}.onb-body p{margin:0;color:var(--muted)}
-.onb-art svg{width:120px;height:auto;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--lg1) 45%,transparent))}
+.onb-art svg{width:220px;height:auto;filter:drop-shadow(0 0 24px color-mix(in srgb,var(--lg1) 45%,transparent))}
 .onb-sw{justify-content:center}.onb-body .lbl{margin-top:6px}
 .onb-prev{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface);width:100%;box-sizing:border-box;text-align:left}.onb-prev b{flex:1;font-size:.9rem}.onb-prev .chk{width:26px;height:26px}
 .onb-body .ideas{justify-content:center}.onb-body .idea.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -1289,7 +1288,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 
 <div class="splash" id="splash" aria-hidden="true">
   <div class="splash-in">
-    <svg class="sp-mark" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gS" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg2)"/></linearGradient><radialGradient id="rS" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gS)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gS)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rS)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gS)"/></svg>
+    <svg class="sp-mark hz-mark" aria-hidden="true" viewBox="152 432 720 160"><defs><linearGradient id="hzS" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" style="stop-color:var(--hz)" stop-opacity="0"/><stop offset=".3" style="stop-color:var(--hz)"/><stop offset=".7" style="stop-color:var(--hz)"/><stop offset="1" style="stop-color:var(--hz)" stop-opacity="0"/></linearGradient><radialGradient id="hzrS" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient><filter id="hzbS" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse class="hz-halo" cx="512" cy="512" rx="330" ry="70" fill="url(#hzrS)"/><rect class="hz-glow" x="192" y="500" width="640" height="24" rx="12" fill="url(#hzS)" filter="url(#hzbS)"/><rect class="hz-line" x="192" y="507" width="640" height="10" rx="5" fill="url(#hzS)"/></svg>
     <div class="sp-word"><span>Astren</span></div>
     <div class="sp-tag">Haz que tu día brille.</div>
   </div>
@@ -1298,7 +1297,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 <div class="wrap">
   <header class="top">
     <div class="ttl"><div class="date" id="todayLabel"></div><h1 id="ptitle">Hoy</h1></div>
-    <div class="hdr-r"><div class="hdr-top"><button class="thbtn" id="thbtn" data-act="themeCycle" aria-label="Cambiar entre modo claro y oscuro"></button><span class="brand mini"><svg class="lmark" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gH" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg2)"/></linearGradient><radialGradient id="rH" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gH)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gH)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rH)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gH)"/></svg><span>Astren</span></span></div><div class="sync" id="sync"></div></div><button class="avbtn" id="avbtn" data-route="ajustes" aria-label="Ajustes" title="Ajustes"></button>
+    <div class="hdr-r"><div class="hdr-top"><button class="thbtn" id="thbtn" data-act="themeCycle" aria-label="Cambiar entre modo claro y oscuro"></button><span class="brand mini"><svg class="lmark" aria-hidden="true" viewBox="0 0 1024 1024"><defs><linearGradient id="htH" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="htrH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".35"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient><filter id="htbH" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="1024" height="1024" rx="230" fill="#000" class="ht-tile"/><ellipse cx="512" cy="512" rx="330" ry="70" fill="url(#htrH)"/><rect x="192" y="464" width="640" height="96" rx="48" fill="url(#htH)" filter="url(#htbH)" opacity=".8"/><rect x="192" y="492" width="640" height="40" rx="20" fill="url(#htH)"/></svg><span>Astren</span></span></div><div class="sync" id="sync"></div></div><button class="avbtn" id="avbtn" data-route="ajustes" aria-label="Ajustes" title="Ajustes"></button>
   </header>
   <nav class="tabs" id="tabs" aria-label="Secciones">
     <button data-route="resumen" data-ico="hoy"><span class="bl">Hoy</span></button>
@@ -1335,7 +1334,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 <div class="sheet-bg" id="sheet" hidden><section class="sheet" role="dialog" aria-modal="true" aria-label="Añadir"><div class="grab" aria-hidden="true"></div><div id="sheetBody"></div></section></div>
 <div class="toast" id="toast" hidden></div>
 <div class="auth" id="auth" hidden><div class="authbox panel">
-  <div class="authlogo"><svg class="lmark big" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg2)"/></linearGradient><radialGradient id="rA" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gA)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gA)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rA)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gA)"/></svg><h1 class="brand" style="text-align:center;margin:0">Astren</h1></div>
+  <div class="authlogo"><svg class="lmark big" aria-hidden="true" viewBox="0 0 1024 1024"><defs><linearGradient id="htA" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="htrA" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".35"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient><filter id="htbA" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="1024" height="1024" rx="230" fill="#000" class="ht-tile"/><ellipse cx="512" cy="512" rx="330" ry="70" fill="url(#htrA)"/><rect x="192" y="493" width="640" height="38" rx="19" fill="url(#htA)" filter="url(#htbA)" opacity=".8"/><rect x="192" y="504" width="640" height="16" rx="8" fill="url(#htA)"/></svg><h1 class="brand" style="text-align:center;margin:0">Astren</h1></div>
   <div id="authSetup" hidden><p style="margin:0">Falta conectar tu base de datos. Abre el archivo <code>config.js</code> y escribe la URL y la clave pública de tu proyecto de Supabase, como explica la guía.</p></div>
   <form id="authForm" class="f" style="grid-template-columns:1fr" novalidate>
     <p class="muted" style="margin:0">Entra con tu cuenta para sincronizar tus datos entre dispositivos.</p>
@@ -2020,7 +2019,7 @@ const ONB_IDEAS=['Leer 10 páginas','Beber 2 L de agua','Meditar 5 min','Hacer e
 function onboard(){if(document.getElementById('onb'))return;ui.onb={step:0,habit:''};const el=document.createElement('div');el.id='onb';el.className='onb';document.body.appendChild(el);onbRender();sfx('open')}
 function onbRender(dir=1){const el=document.getElementById('onb');if(!el)return;const st=ui.onb.step;let cur=(S.config.accent||DEF_ACCENT).toLowerCase();
   const pages=[
-   `<div class="onb-art"><svg class="" aria-hidden="true" viewBox="136 180 752 702"><defs><linearGradient id="gO" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="824" y2="824"><stop offset="0" style="stop-color:var(--lg1)"/><stop offset="1" style="stop-color:var(--lg2)"/></linearGradient><radialGradient id="rO" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient></defs><path class="am-hz" pathLength="100" d="M150 868 A660 660 0 0 1 874 868" fill="none" stroke="url(#gO)" stroke-width="30" stroke-linecap="round"/><path class="am-pt" pathLength="100" d="M250 720 L370 600 L470 640 L600 430" fill="none" stroke="url(#gO)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><g class="am-dots"><circle cx="250" cy="720" r="25"/><circle cx="370" cy="600" r="27"/><circle cx="470" cy="640" r="29"/></g><circle class="am-glow" cx="660" cy="350" r="190" fill="url(#rO)"/><path class="am-star" d="M660 200 Q671.25 338.75 810 350 Q671.25 361.25 660 500 Q648.75 361.25 510 350 Q648.75 338.75 660 200Z" style="--amg:url(#gO)"/></svg></div>
+   `<div class="onb-art"><svg class=" hz-mark" aria-hidden="true" viewBox="152 432 720 160"><defs><linearGradient id="hzO" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" style="stop-color:var(--hz)" stop-opacity="0"/><stop offset=".3" style="stop-color:var(--hz)"/><stop offset=".7" style="stop-color:var(--hz)"/><stop offset="1" style="stop-color:var(--hz)" stop-opacity="0"/></linearGradient><radialGradient id="hzrO" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient><filter id="hzbO" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse class="hz-halo" cx="512" cy="512" rx="330" ry="70" fill="url(#hzrO)"/><rect class="hz-glow" x="192" y="500" width="640" height="24" rx="12" fill="url(#hzO)" filter="url(#hzbO)"/><rect class="hz-line" x="192" y="507" width="640" height="10" rx="5" fill="url(#hzO)"/></svg></div>
     <h2>Haz que tu día brille</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
    `<h2>Elige tu estilo</h2><p>Puedes cambiarlo cuando quieras en Ajustes.</p>
     <div class="themeseg aj-th" role="group" aria-label="Tema">${THEMES.map(([k,l])=>`<button data-act="theme" data-t="${k}" aria-pressed="${curTheme()===k}">${svg(k==='auto'?IC.autoT:k==='light'?IC.sun:IC.moonS)}${l}</button>`).join('')}</div>

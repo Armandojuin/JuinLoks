@@ -1,5 +1,5 @@
 // Astren · permite abrir la app sin conexión y la actualiza en segundo plano.
-const CACHE = 'astren-v5';
+const CACHE = 'astren-v6';
 const SHELL = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './vendor/supabase.js',
