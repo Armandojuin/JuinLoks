@@ -118,7 +118,7 @@ end $$;
 revoke all on function public.jl_ics(text) from public;
 grant execute on function public.jl_ics(text) to anon, authenticated;
 
--- 5. Datos de hoy para el widget del iPhone (Scriptable): hábitos del día con su hora y si están hechos, y tareas de hoy o atrasadas
+-- 5. Datos de hoy para los widgets del iPhone (Scriptable): hábitos y tareas de hoy, sueño, gastos del mes y metas
 create or replace function public.jl_widget(t text, d date default current_date) returns json
 language plpgsql stable security definer set search_path = public as $$
 declare
@@ -127,6 +127,9 @@ declare
   hs  json;
   ts  json;
   dn  jsonb;
+  sl  json;
+  mo  json;
+  cf  jsonb;
 begin
   select user_id into uid from calendar_feeds where token = t;
   if uid is null or t is null or length(t) < 20 then
@@ -168,7 +171,25 @@ begin
            or ((e.data->>'date')::date < d and (e.data->>'date')::date >= d - 60 and not coalesce((e.data->>'done')::boolean, false)))
   ) k;
 
-  return json_build_object('date', d, 'habits', hs, 'tasks', ts);
+  -- sueño de las dos últimas semanas (para el sueño de hoy y la barra «queda de día»)
+  select coalesce(json_agg(json_build_object('date', e.id, 'bed', e.data->>'bed', 'wake', e.data->>'wake') order by e.id), '[]'::json) into sl
+  from entries e
+  where e.user_id = uid and e.col = 'sleep' and not e.deleted
+    and e.id ~ '^\d{4}-\d{2}-\d{2}$' and e.id::date between d - 14 and d;
+
+  -- movimientos de dinero del mes
+  select coalesce(json_agg(json_build_object('date', e.data->>'date', 'type', e.data->>'type', 'amount', nullif(e.data->>'amount', '')::numeric,
+                                             'category', e.data->>'category', 'note', e.data->>'note')
+                           order by e.data->>'date' desc, e.updated_at desc), '[]'::json) into mo
+  from entries e
+  where e.user_id = uid and e.col = 'money' and not e.deleted
+    and coalesce(e.data->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$'
+    and (e.data->>'date')::date between date_trunc('month', d)::date and d;
+
+  select data into cf from entries where user_id = uid and col = 'config' and id = 'main' and not deleted;
+
+  return json_build_object('date', d, 'habits', hs, 'tasks', ts, 'sleep', sl, 'money', mo,
+                           'config', json_build_object('budget', cf->'budget', 'currency', cf->'currency', 'sleepGoal', cf->'sleepGoal'));
 end $$;
 
 revoke all on function public.jl_widget(text, date) from public;
