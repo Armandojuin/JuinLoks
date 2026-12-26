@@ -117,3 +117,59 @@ end $$;
 
 revoke all on function public.jl_ics(text) from public;
 grant execute on function public.jl_ics(text) to anon, authenticated;
+
+-- 5. Datos de hoy para el widget del iPhone (Scriptable): hábitos del día con su hora y si están hechos, y tareas de hoy o atrasadas
+create or replace function public.jl_widget(t text, d date default current_date) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare
+  uid uuid;
+  dw  int := extract(dow from d)::int;
+  hs  json;
+  ts  json;
+  dn  jsonb;
+begin
+  select user_id into uid from calendar_feeds where token = t;
+  if uid is null or t is null or length(t) < 20 then
+    raise exception 'Enlace no válido';
+  end if;
+
+  select coalesce(data->'done', '{}'::jsonb) into dn from entries
+  where user_id = uid and col = 'habitlog' and id = to_char(d, 'YYYY-MM-DD') and not deleted;
+  dn := coalesce(dn, '{}'::jsonb);
+
+  select coalesce(json_agg(json_build_object('id', h.id, 'name', h.name, 'time', h.tm, 'dur', h.du, 'done', h.done)
+                           order by h.tm nulls last, h.ord, h.name), '[]'::json) into hs
+  from (
+    select e.id,
+           coalesce(e.data->>'name', 'Hábito') as name,
+           nullif(coalesce(case when jsonb_typeof(e.data->'times') = 'object' then nullif(e.data->'times'->>(dw::text), '') end,
+                           e.data->>'time'), '') as tm,
+           coalesce(case when jsonb_typeof(e.data->'durs') = 'object' then nullif(e.data->'durs'->>(dw::text), '')::int end,
+                    nullif(e.data->>'dur', '')::int, 30) as du,
+           coalesce((dn->>e.id)::boolean, false) as done,
+           coalesce(nullif(e.data->>'order', '')::numeric, 1e9) as ord
+    from entries e
+    where e.user_id = uid and e.col = 'habits' and not e.deleted
+      and (jsonb_typeof(e.data->'days') <> 'array' or jsonb_array_length(e.data->'days') = 0
+           or exists (select 1 from jsonb_array_elements_text(e.data->'days') x where x::int = dw))
+  ) h;
+
+  select coalesce(json_agg(json_build_object('id', k.id, 'title', k.title, 'time', k.tm, 'done', k.done, 'late', k.late)
+                           order by k.late desc, k.tm nulls last, k.title), '[]'::json) into ts
+  from (
+    select e.id, coalesce(e.data->>'title', 'Tarea') as title,
+           nullif(e.data->>'time', '') as tm,
+           coalesce((e.data->>'done')::boolean, false) as done,
+           (e.data->>'date')::date < d as late
+    from entries e
+    where e.user_id = uid and e.col = 'tasks' and not e.deleted
+      and coalesce(e.data->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$'
+      and ((e.data->>'date')::date = d
+           or ((e.data->>'date')::date < d and (e.data->>'date')::date >= d - 60 and not coalesce((e.data->>'done')::boolean, false)))
+  ) k;
+
+  return json_build_object('date', d, 'habits', hs, 'tasks', ts);
+end $$;
+
+revoke all on function public.jl_widget(text, date) from public;
+grant execute on function public.jl_widget(text, date) to anon, authenticated;
