@@ -130,6 +130,8 @@ declare
   sl  json;
   mo  json;
   cf  jsonb;
+  hi  json;
+  nt  json;
 begin
   select user_id into uid from calendar_feeds where token = t;
   if uid is null or t is null or length(t) < 20 then
@@ -188,7 +190,33 @@ begin
 
   select data into cf from entries where user_id = uid and col = 'config' and id = 'main' and not deleted;
 
-  return json_build_object('date', d, 'habits', hs, 'tasks', ts, 'sleep', sl, 'money', mo,
+  -- historial de hábitos: cuántos tocaban y cuántos se hicieron cada día (últimos 60 días)
+  with hb as (
+    select e.id, coalesce(nullif(left(e.data->>'created', 10), '')::date, date '2000-01-01') as cr,
+           case when jsonb_typeof(e.data->'days') = 'array' and jsonb_array_length(e.data->'days') > 0
+                then array(select x::int from jsonb_array_elements_text(e.data->'days') x) else array[0,1,2,3,4,5,6] end as ds
+    from entries e where e.user_id = uid and e.col = 'habits' and not e.deleted),
+  lg as (
+    select e.id::date as dd, coalesce(e.data->'done', '{}'::jsonb) as dn from entries e
+    where e.user_id = uid and e.col = 'habitlog' and not e.deleted
+      and e.id ~ '^\d{4}-\d{2}-\d{2}$' and e.id::date between d - 59 and d),
+  gs as (select gd::date as dd from generate_series(d - 59, d, interval '1 day') gd)
+  select json_agg(json_build_object('date', to_char(gs.dd, 'YYYY-MM-DD'),
+           'n',    (select count(*) from hb where hb.cr <= gs.dd and extract(dow from gs.dd)::int = any(hb.ds)),
+           'done', (select count(*) from hb join lg on lg.dd = gs.dd
+                    where hb.cr <= gs.dd and extract(dow from gs.dd)::int = any(hb.ds) and coalesce((lg.dn->>hb.id)::boolean, false)))
+         order by gs.dd) into hi
+  from gs;
+
+  -- nota fijada (la más reciente); si no hay ninguna, la última nota editada
+  select json_build_object('title', e.data->>'title', 'html', left(coalesce(e.data->>'html', ''), 6000),
+                           'pinned', coalesce((e.data->>'pinned')::boolean, false), 'updated', e.data->>'updated') into nt
+  from entries e
+  where e.user_id = uid and e.col = 'notes' and not e.deleted
+  order by coalesce((e.data->>'pinned')::boolean, false) desc, e.data->>'updated' desc nulls last
+  limit 1;
+
+  return json_build_object('date', d, 'habits', hs, 'tasks', ts, 'sleep', sl, 'money', mo, 'hist', coalesce(hi, '[]'::json), 'note', nt,
                            'config', json_build_object('budget', cf->'budget', 'currency', cf->'currency', 'sleepGoal', cf->'sleepGoal'));
 end $$;
 
