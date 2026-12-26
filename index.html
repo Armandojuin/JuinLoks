@@ -1215,6 +1215,19 @@ details.stats-d[open]>summary::after{transform:rotate(-135deg)}details.stats-d>s
 .chip-x{border:1px solid var(--accent);background:var(--glow-soft);color:var(--ink);border-radius:99px;padding:4px 10px;font:600 .78rem var(--f-body);cursor:pointer}
 .mday+.mday{margin-top:6px}.mday .lbl{display:flex;justify-content:space-between}.mday .lbl .num{font-family:var(--f-mono);letter-spacing:0;text-transform:none}
 .mrow.t-open{cursor:pointer}.mrow.t-open:hover{background:var(--glow-soft)}
+.bud-pace{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:.6;border-radius:2px}
+.mh-cmp{margin:-6px 0 0;display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}.mh-cmp .ic{width:14px;height:14px;flex:none}.mh-cmp.good{color:var(--good)}.mh-cmp.bad{color:var(--warn)}
+.catbars{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cb{width:100%;display:flex;align-items:center;gap:12px;padding:8px;margin:0 -8px;width:calc(100% + 16px);border:0;border-radius:14px;background:transparent;color:var(--ink);cursor:pointer;text-align:left;font:inherit}
+.cb:hover{background:var(--glow-soft)}.cb.on{background:var(--glow-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.cico.sm{width:34px;height:34px;border-radius:11px}.cico.sm .ic{width:17px;height:17px}
+.cb-m{flex:1;min-width:0;display:grid;gap:6px}
+.cb-t{display:flex;justify-content:space-between;gap:8px;font-size:.92rem;font-weight:600}.cb-t .num{font-family:var(--f-mono);font-weight:600;white-space:nowrap}
+.cb-bar{height:6px;border-radius:99px;background:var(--sunk);overflow:hidden}.cb-bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.cb-p{width:38px;flex:none;text-align:right;font-size:.8rem}
+.hrow3{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;font-size:.85rem}
+.hrow3.cur>span:first-child{color:var(--ink);font-weight:700}
+.hv{display:grid;gap:1px;text-align:right;font:500 .72rem/1.25 var(--f-mono);color:var(--muted);white-space:nowrap}.hrow3.cur .hv{color:var(--ink)}
 @media (max-width:420px){.mh-row b{font-size:.88rem}.mh-row>div{padding:8px 10px}}
 .tstrip.hstrip{grid-template-columns:repeat(3,minmax(0,1fr))}.hstrip>div{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,var(--surface2),var(--surface));color:var(--muted);font:500 .72rem var(--f-body)}
 .hstrip>div b{font:700 1.15rem/1.1 var(--f-display);color:var(--ink);letter-spacing:-.02em}
@@ -2132,44 +2145,50 @@ function donut(items,total){const C=2*Math.PI*54,ops=[1,.72,.5,.32,.18];let acc=
   return `<svg viewBox="0 0 136 136" role="img" aria-label="Gastos por categoría: ${items.map(i=>`${i.k} ${Math.round(i.v/total*100)} %`).join(', ')}"><circle cx="68" cy="68" r="54" class="dtrack"/>${segs}</svg>`}
 V.dinero={form:()=>'',
 dyn(){
-  const p=P(),mm=moneyRange(p),b=budgetFor(p),t=today(),cur=isCurrent(),f=ui.mcf||'';
+  const p=P(),mm=moneyRange(p),b=budgetFor(p),t=today(),cur=isCurrent(),f=ui.mcf||'',wk=ui.pmode==='semana';
   const cats={};mm.rows.filter(r=>r.type==='gasto').forEach(r=>cats[r.category]=(cats[r.category]||0)+(+r.amount));
   let items=Object.entries(cats).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
   if(items.length>5){const rest=items.slice(4).reduce((a,i)=>a+i.v,0);items=[...items.slice(0,4),{k:'Resto',v:rest,rest:items.slice(4).map(i=>i.k)}]}
-  const ops=[1,.72,.5,.32,.18];
-  const ps=periodsBack(ui.pmode==='semana'?8:6),hist=ps.map(moneyRange);
+  const ps=periodsBack(wk?8:6),hist=ps.map(moneyRange);
   const maxH=Math.max(1,...hist.map(h=>Math.max(h.inc,h.out)));
   const savePct=mm.inc?Math.round(mm.bal/mm.inc*100):0;
   const pct=b?mm.out/b:0,state=pct>=1?'over':pct>=.8?'warn':'ok';
   const el=elapsedOf(p).length,left=cur?Math.max(1,p.days-el+1):0;
   const todayOut=cur?mm.rows.filter(r=>r.type==='gasto'&&r.date===t).reduce((a,r)=>a+(+r.amount),0):0,avg=el?mm.out/el:0;
   const perDay=b&&cur&&b>mm.out?(b-mm.out)/left:0;
-  const msg=!b?'':state==='over'?`Te has pasado en ${money(mm.out-b)}.`:state==='warn'?`Cuidado: llevas el ${Math.round(pct*100)} %.${perDay?` Puedes gastar unos ${money(Math.floor(perDay))} al día.`:''}`:`Te quedan ${money(b-mm.out)}${perDay?` · unos ${money(Math.floor(perDay))} al día`:''}.`;
+  // ritmo: lo que tocaría llevar gastado hoy si el presupuesto se reparte por igual entre los días
+  const pace=b&&cur?b*el/p.days:0,paceD=pace?mm.out-pace:0;
+  const paceTxt=pace&&state!=='over'?(Math.abs(paceD)<b*.02?' Vas justo a tu ritmo.':paceD>0?` Vas ${money(Math.round(paceD))} por encima de tu ritmo.`:` Vas ${money(Math.round(-paceD))} por debajo de tu ritmo.`):'';
+  const msg=!b?'':state==='over'?`Te has pasado en ${money(mm.out-b)}.`:state==='warn'?`Cuidado: llevas el ${Math.round(pct*100)} %.${perDay?` Puedes gastar unos ${money(Math.floor(perDay))} al día.`:''}${paceTxt}`:`Te quedan ${money(b-mm.out)}${perDay?` · unos ${money(Math.floor(perDay))} al día`:''}.${paceTxt}`;
+  // comparación con el periodo anterior (a la misma altura si el actual está en curso)
+  const prevP=ps[ps.length-2];let cmp='',cmpD=0;
+  if(prevP&&mm.out){const upto=cur?{s:prevP.s,e:addDays(prevP.s,Math.min(el,prevP.days)-1)}:prevP,po=moneyRange(upto).out;
+    if(po){cmpD=Math.round((mm.out-po)/po*100);const nm=wk?'la semana anterior':'en '+prevP.label.split(' ')[0].toLowerCase();
+      const al=cur?' a estas alturas':'',rx=(mm.out/po).toFixed(1).replace('.0','').replace('.',',');cmp=Math.abs(cmpD)<3?`Gastas lo mismo que ${nm}${al}.`:cmpD>=100?`Gastas ${rx} veces lo de ${nm}${al}.`:`Gastas un ${Math.abs(cmpD)} % ${cmpD<0?'menos':'más'} que ${nm}${al}.`}}
+  const mC=v=>money(Math.abs(v)>=1000?Math.round(v):v);
   const fcats=f?(f==='Resto'?(items.find(i=>i.k==='Resto')||{}).rest||[]:[f]):null;
   const rows=mm.rows.filter(r=>!fcats||(r.type==='gasto'&&fcats.includes(r.category))).sort((a,b)=>b.date.localeCompare(a.date)||String(b.created||'').localeCompare(String(a.created||'')));
   const lim=ui.mAll?rows.length:40,byDay={};rows.slice(0,lim).forEach(r=>{(byDay[r.date]=byDay[r.date]||[]).push(r)});
-  const dayTot=d=>rows.filter(r=>r.date===d).reduce((a,r)=>a+(r.type==='gasto'?-r.amount:+r.amount),0);
+  const dayRows=d=>rows.filter(r=>r.date===d),dayTot=d=>dayRows(d).reduce((a,r)=>a+(r.type==='gasto'?-r.amount:+r.amount),0);
   return `<section class="mhero ${b?state:''}" aria-label="Resumen de dinero">
     <div class="mh-top"><div><span class="mh-l">Balance · ${p.label}</span><span class="mh-big${mm.bal<0?' neg':''}">${mm.bal>0?'+':''}${money(mm.bal)}</span></div>
       <div class="mh-acts"><button class="btn sm ghost" data-act="sheet" data-k="ingreso">${svg(IC.inc)}Ingreso</button><button class="btn sm" data-act="sheet" data-k="gasto">${svg(IC.plus)}Gasto</button></div></div>
-    <div class="mh-row"><div><span>${svg(IC.inc)}Ingresos</span><b>${money(mm.inc)}</b></div><div><span>${svg(IC.out)}Gastos</span><b>${money(mm.out)}</b></div><div><span>Ahorro</span><b>${mm.inc?savePct+' %':'—'}</b></div></div>
-    ${b?`<div class="mh-bud"><div class="pbar-l"><span>Presupuesto${ui.pmode==='semana'?' semanal aprox.':''}</span><b>${money(mm.out)} de ${money(b)}</b></div>
-      <div class="bud"><div class="bud-f${entering()?' grow':''}" style="width:${Math.min(100,pct*100).toFixed(1)}%"></div></div><p class="mh-msg">${msg} <button class="lnk-b" data-act="sheet" data-k="budget">Cambiar</button></p></div>`
+    <div class="mh-row"><div><span>${svg(IC.inc)}Ingresos</span><b>${mC(mm.inc)}</b></div><div><span>${svg(IC.out)}Gastos</span><b>${mC(mm.out)}</b></div><div><span>Ahorro</span><b>${mm.inc?savePct+' %':'—'}</b></div></div>
+    ${b?`<div class="mh-bud"><div class="pbar-l"><span>Presupuesto${wk?' semanal aprox.':''}</span><b>${mC(mm.out)} de ${mC(b)}</b></div>
+      <div class="bud"><div class="bud-f${entering()?' grow':''}" style="width:${Math.min(100,pct*100).toFixed(1)}%"></div>${pace?`<i class="bud-pace" style="left:${Math.min(99.5,pace/b*100).toFixed(1)}%" title="Donde deberías ir hoy"></i>`:''}</div><p class="mh-msg">${msg} <button class="lnk-b" data-act="sheet" data-k="budget">Cambiar</button></p></div>`
       :`<button class="mh-set" data-act="sheet" data-k="budget">${svg(IC.plus)}Pon un presupuesto mensual y te diré cuánto puedes gastar al día</button>`}
     ${cur&&mm.out?`<p class="mh-today">Hoy: <b>${money(todayOut)}</b> · media diaria: <b>${money(Math.round(avg))}</b></p>`:''}
+    ${cmp?`<p class="mh-cmp ${cmpD<=-5?'good':cmpD>=5?'bad':''}">${Math.abs(cmpD)>=3?svg(cmpD<0?IC.down:IC.up):''}${cmp}</p>`:''}
   </section>
+  ${items.length?`<div class="panel"><div class="hd"><h2>En qué gastas</h2>${f?`<button class="chip-x" data-act="mcf" data-v="${esc(f)}">${esc(f)} ×</button>`:'<span class="muted">toca para filtrar</span>'}</div>
+    <ul class="catbars">${items.map(i=>`<li><button class="cb${f===i.k?' on':''}" data-act="mcf" data-v="${esc(i.k)}" aria-pressed="${f===i.k}"><span class="cico sm">${svg(CATIC[i.k]||CATIC.Otros)}</span><span class="cb-m"><span class="cb-t"><span>${esc(i.k)}</span><span class="num">${money(i.v)}</span></span><span class="cb-bar"><i style="width:${(i.v/items[0].v*100).toFixed(1)}%"></i></span></span><span class="num muted cb-p">${Math.round(i.v/mm.out*100)} %</span></button></li>`).join('')}</ul></div>`:''}
   <div class="panel"><div class="hd"><h2>Movimientos</h2>${f?`<button class="chip-x" data-act="mcf" data-v="${esc(f)}">${esc(f)} ×</button>`:`<span class="muted">${rows.length}</span>`}</div>
-    ${rows.length?Object.entries(byDay).map(([d,rs])=>{const tot=dayTot(d);return `<div class="mday"><div class="lbl"><span>${dayLabel(d)}</span><span class="num ${tot<0?'':'in'}">${tot>0?'+':''}${money(tot)}</span></div><div class="list">${rs.map(moneyRow).join('')}</div></div>`}).join('')
+    ${rows.length?Object.entries(byDay).map(([d,rs])=>{const tot=dayTot(d),many=dayRows(d).length>1;return `<div class="mday"><div class="lbl"><span>${dayLabel(d)}</span>${many?`<span class="num ${tot<0?'':'in'}">${tot>0?'+':''}${money(tot)}</span>`:''}</div><div class="list">${rs.map(moneyRow).join('')}</div></div>`}).join('')
       +(rows.length>40?`<button class="btn sm ghost more-b" data-act="moreList" data-k="mAll">${ui.mAll?'Ver menos':`Ver ${rows.length-40} más`}</button>`:''):emptyArt('money','Sin movimientos todavía','Apunta tu primer gasto o ingreso con el botón +.')+'<p hidden></p>'}
   </div>
-  <details class="panel stats-d"${ui.mstats||f?' open':''} data-st="mstats"><summary><span>${svg(IC.spark)}Análisis</span><span class="muted">${items.length?'en qué gastas · últimos meses':'sin gastos'}</span></summary>
-  <div class="two an-two">
-   <div class="panel"><div class="hd"><h2>En qué gastas</h2><span class="muted">${f?'toca otra vez para quitar el filtro':'toca para filtrar'}</span></div>
-    ${items.length?`<div class="donut"><div class="dw">${donut(items,mm.out)}<div class="dc"><span class="num">${money(mm.out)}</span><span class="muted">gastado</span></div></div>
-    <ul class="legend">${items.map((i,k)=>`<li><button class="lg-b${f===i.k?' on':''}" data-act="mcf" data-v="${esc(i.k)}" aria-pressed="${f===i.k}"><span class="sw2" style="opacity:${ops[k]}"></span><span class="grow">${esc(i.k)}</span><span class="num">${money(i.v)}</span><span class="num muted">${Math.round(i.v/mm.out*100)}%</span></button></li>`).join('')}</ul></div>`:'<p class="empty">Sin gastos en este periodo.</p>'}</div>
-   <div class="panel"><div class="hd"><h2>${ui.pmode==='semana'?'Últimas 8 semanas':'Últimos 6 meses'}</h2><span class="muted"><span class="lg in"></span>ingresos <span class="lg out"></span>gastos</span></div>
-    <div class="bars">${hist.map((h,i)=>`<div class="hrow2"><span class="muted">${ps[i].short}</span><div style="display:grid;gap:3px"><div class="track2"><div class="f in" style="width:${(h.inc/maxH*100).toFixed(1)}%"></div></div><div class="track2"><div class="f out" style="width:${(h.out/maxH*100).toFixed(1)}%"></div></div></div></div>`).join('')}</div></div>
-  </div>
+  <details class="panel stats-d"${ui.mstats?' open':''} data-st="mstats"><summary><span>${svg(IC.spark)}Evolución</span><span class="muted">${wk?'últimas 8 semanas':'últimos 6 meses'}</span></summary>
+   <div class="panel"><div class="hd"><h2>Ingresos y gastos</h2><span class="muted"><span class="lg in"></span>ingresos <span class="lg out"></span>gastos</span></div>
+    <div class="bars">${hist.map((h,i)=>`<div class="hrow3${ps[i].s===p.s?' cur':''}"><span class="muted">${ps[i].short}</span><div style="display:grid;gap:3px"><div class="track2"><div class="f in" style="width:${(h.inc/maxH*100).toFixed(1)}%"></div></div><div class="track2"><div class="f out" style="width:${(h.out/maxH*100).toFixed(1)}%"></div></div></div><span class="hv"><span>${h.inc?'+'+mC(h.inc):'—'}</span><span>${h.out?'−'+mC(h.out):'—'}</span></span></div>`).join('')}</div></div>
   </details>`;
 }};
 
