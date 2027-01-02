@@ -1481,6 +1481,17 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
   @keyframes jlLiquid{0%{top:108%;transform:rotate(0)}100%{top:-62%;transform:rotate(300deg)}}
   @keyframes jlLiquid2{0%{top:116%;transform:rotate(40deg);opacity:1}75%{opacity:.9}100%{top:-50%;transform:rotate(-220deg);opacity:0}}
 }
+
+/* calendario de hábitos: el día también se llena como un líquido */
+@media (prefers-reduced-motion:no-preference){
+  button.cal.on.just{overflow:hidden;isolation:isolate;animation:jlChkPop .55s var(--e-spring) 620ms both!important;
+    background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)) padding-box,linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16)) border-box!important}
+  button.cal.on.just::before,button.cal.on.just::after{content:"";position:absolute;left:-70%;width:240%;aspect-ratio:1;height:auto;inset:auto auto auto -70%;border:0;border-radius:41%;pointer-events:none;z-index:-1;margin:0}
+  button.cal.on.just::before{background:linear-gradient(180deg,var(--cg-l,var(--accent)),var(--accent) 45%,var(--cg-d,var(--accent)));animation:jlLiquidC 1s cubic-bezier(.45,.2,.55,.9) both}
+  button.cal.on.just::after{background:color-mix(in srgb,var(--cg-l,var(--accent)) 60%,transparent);border-radius:38%;animation:jlLiquidC2 1s cubic-bezier(.45,.2,.55,.9) both}
+  @keyframes jlLiquidC{0%{top:108%;transform:rotate(0)}100%{top:-75%;transform:rotate(300deg)}}
+  @keyframes jlLiquidC2{0%{top:116%;transform:rotate(40deg);opacity:1}75%{opacity:.9}100%{top:-60%;transform:rotate(-220deg);opacity:0}}
+}
 </style>
 
 <div class="splash" id="splash" aria-hidden="true">
