@@ -129,6 +129,7 @@ declare
   dn  jsonb;
   sl  json;
   mo  json;
+  mp  json;
   cf  jsonb;
   hi  json;
   nt  json;
@@ -190,6 +191,15 @@ begin
 
   select data into cf from entries where user_id = uid and col = 'config' and id = 'main' and not deleted;
 
+  -- movimientos de los 3 meses anteriores (para saber qué gastos fijos faltan este mes)
+  select coalesce(json_agg(json_build_object('id', e.id, 'date', e.data->>'date', 'type', e.data->>'type', 'amount', nullif(e.data->>'amount', '')::numeric,
+                                             'category', e.data->>'category', 'note', e.data->>'note')), '[]'::json) into mp
+  from entries e
+  where e.user_id = uid and e.col = 'money' and not e.deleted
+    and coalesce(e.data->>'date', '') ~ '^\d{4}-\d{2}-\d{2}$'
+    and (e.data->>'date')::date >= (date_trunc('month', d) - interval '3 months')::date
+    and (e.data->>'date')::date < date_trunc('month', d)::date;
+
   -- historial de hábitos: cuántos tocaban y cuántos se hicieron cada día (últimos 60 días)
   with hb as (
     select e.id, coalesce(nullif(left(e.data->>'created', 10), '')::date, date '2000-01-01') as cr,
@@ -209,16 +219,72 @@ begin
   from gs;
 
   -- nota fijada (la más reciente); si no hay ninguna, la última nota editada
-  select json_build_object('title', e.data->>'title', 'html', left(coalesce(e.data->>'html', ''), 6000),
+  select json_build_object('id', e.id, 'title', e.data->>'title', 'html', left(coalesce(e.data->>'html', ''), 6000),
                            'pinned', coalesce((e.data->>'pinned')::boolean, false), 'updated', e.data->>'updated') into nt
   from entries e
   where e.user_id = uid and e.col = 'notes' and not e.deleted
   order by coalesce((e.data->>'pinned')::boolean, false) desc, e.data->>'updated' desc nulls last
   limit 1;
 
-  return json_build_object('date', d, 'habits', hs, 'tasks', ts, 'sleep', sl, 'money', mo, 'hist', coalesce(hi, '[]'::json), 'note', nt,
-                           'config', json_build_object('budget', cf->'budget', 'currency', cf->'currency', 'sleepGoal', cf->'sleepGoal'));
+  return json_build_object('date', d, 'habits', hs, 'tasks', ts, 'sleep', sl, 'money', mo, 'moneyPrev', mp, 'hist', coalesce(hi, '[]'::json), 'note', nt,
+                           'config', json_build_object('budget', cf->'budget', 'currency', cf->'currency', 'sleepGoal', cf->'sleepGoal', 'accent', cf->'accent'));
 end $$;
 
 revoke all on function public.jl_widget(text, date) from public;
 grant execute on function public.jl_widget(text, date) to anon, authenticated;
+
+-- 6. Acciones desde los widgets: marcar un hábito o una tarea y apuntar un gasto o un ingreso
+create or replace function public.jl_widget_do(t text, act text, ref text default null, d date default current_date, payload jsonb default '{}'::jsonb) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  uid  uuid;
+  cur  jsonb;
+  dn   jsonb;
+  done boolean;
+  nid  text;
+begin
+  select user_id into uid from calendar_feeds where token = t;
+  if uid is null or t is null or length(t) < 20 then
+    raise exception 'Enlace no válido';
+  end if;
+
+  if act = 'hab' then
+    if not exists (select 1 from entries where user_id = uid and col = 'habits' and id = ref and not deleted) then
+      raise exception 'Ese hábito ya no existe';
+    end if;
+    select data into cur from entries where user_id = uid and col = 'habitlog' and id = to_char(d, 'YYYY-MM-DD');
+    cur  := coalesce(cur, '{}'::jsonb);
+    dn   := coalesce(cur->'done', '{}'::jsonb);
+    done := not coalesce((dn->>ref)::boolean, false);
+    if done then dn := dn || jsonb_build_object(ref, true); else dn := dn - ref; end if;
+    insert into entries (user_id, col, id, data, deleted)
+    values (uid, 'habitlog', to_char(d, 'YYYY-MM-DD'), cur || jsonb_build_object('done', dn), false)
+    on conflict (user_id, col, id) do update set data = excluded.data, deleted = false;
+    return json_build_object('ok', true, 'done', done);
+
+  elsif act = 'task' then
+    select data into cur from entries where user_id = uid and col = 'tasks' and id = ref and not deleted;
+    if cur is null then raise exception 'Esa tarea ya no existe'; end if;
+    done := not coalesce((cur->>'done')::boolean, false);
+    update entries set data = cur || jsonb_build_object('done', done, 'doneAt', case when done then to_char(d, 'YYYY-MM-DD') else null end)
+    where user_id = uid and col = 'tasks' and id = ref;
+    return json_build_object('ok', true, 'done', done);
+
+  elsif act = 'money' then
+    if coalesce(payload->>'type', '') not in ('gasto', 'ingreso') or coalesce((payload->>'amount')::numeric, 0) <= 0 then
+      raise exception 'Movimiento no válido';
+    end if;
+    nid := 'w' || substr(md5(random()::text || clock_timestamp()::text), 1, 12);
+    insert into entries (user_id, col, id, data, deleted)
+    values (uid, 'money', nid, jsonb_build_object(
+      'date', coalesce(payload->>'date', to_char(d, 'YYYY-MM-DD')), 'type', payload->>'type',
+      'amount', round((payload->>'amount')::numeric, 2), 'category', coalesce(nullif(payload->>'category', ''), 'Otros'),
+      'note', left(coalesce(payload->>'note', ''), 80), 'created', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')), false);
+    return json_build_object('ok', true, 'id', nid);
+  end if;
+
+  raise exception 'Acción desconocida';
+end $$;
+
+revoke all on function public.jl_widget_do(text, text, text, date, jsonb) from public;
+grant execute on function public.jl_widget_do(text, text, text, date, jsonb) to anon, authenticated;
