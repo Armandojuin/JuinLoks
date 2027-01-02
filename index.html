@@ -1484,11 +1484,11 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 
 /* calendario de hábitos: el día también se llena como un líquido */
 @media (prefers-reduced-motion:no-preference){
-  button.cal.on.just{overflow:hidden;isolation:isolate;animation:jlChkPop .55s var(--e-spring) 620ms both!important;
+  button.cal.on.just{overflow:hidden;isolation:isolate;animation:jlChkPop .55s var(--e-spring) calc(620ms + var(--jd,0ms)) both!important;
     background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)) padding-box,linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16)) border-box!important}
   button.cal.on.just::before,button.cal.on.just::after{content:"";position:absolute;left:-70%;width:240%;aspect-ratio:1;height:auto;inset:auto auto auto -70%;border:0;border-radius:41%;pointer-events:none;z-index:-1;margin:0}
-  button.cal.on.just::before{background:linear-gradient(180deg,var(--cg-l,var(--accent)),var(--accent) 45%,var(--cg-d,var(--accent)));animation:jlLiquidC 1s cubic-bezier(.45,.2,.55,.9) both}
-  button.cal.on.just::after{background:color-mix(in srgb,var(--cg-l,var(--accent)) 60%,transparent);border-radius:38%;animation:jlLiquidC2 1s cubic-bezier(.45,.2,.55,.9) both}
+  button.cal.on.just::before{background:linear-gradient(180deg,var(--cg-l,var(--accent)),var(--accent) 45%,var(--cg-d,var(--accent)));animation:jlLiquidC 1s cubic-bezier(.45,.2,.55,.9) var(--jd,0ms) both}
+  button.cal.on.just::after{background:color-mix(in srgb,var(--cg-l,var(--accent)) 60%,transparent);border-radius:38%;animation:jlLiquidC2 1s cubic-bezier(.45,.2,.55,.9) var(--jd,0ms) both}
   @keyframes jlLiquidC{0%{top:108%;transform:rotate(0)}100%{top:-75%;transform:rotate(300deg)}}
   @keyframes jlLiquidC2{0%{top:116%;transform:rotate(40deg);opacity:1}75%{opacity:.9}100%{top:-60%;transform:rotate(-220deg);opacity:0}}
 }
@@ -2346,7 +2346,7 @@ dyn(){
   // progreso justo: sobre los días que tocaban y ya han pasado (no sobre todo el mes)
   const info=hs.map(h=>{const due=hst.el.filter(d=>habitOn(h,d)&&d>=String(h.created||'').slice(0,10)),cd=due.filter(d=>doneOn(d,h.id)).length;return{h,c:cd,due:due.length,pct:due.length?Math.round(cd/due.length*100):0,st:streak(h.id)}});
   const best=Math.max(0,...info.map(i=>i.st));
-  const cell=(h,d,inP=true)=>{const on=doneOn(d,h.id),fut=d>t,off2=!habitOn(h,d),dn=parse(d).getDate();return `<button class="cal${on?' on':''}${d===t?' today':''}${off2&&!on?' rest':''}${inP?'':' out'}${dn===1?' m1':''}${justDid('h',h.id+'|'+d)?' just':''}" data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${esc(h.name)}, ${shortDate(d)}${off2?' (descanso)':''}" aria-pressed="${on}"${fut?' disabled':''}>${dn===1?MES3[parse(d).getMonth()]:dn}</button>`};
+  const cell=(h,d,inP=true)=>{const on=doneOn(d,h.id),fut=d>t,off2=!habitOn(h,d),dn=parse(d).getDate();return `<button class="cal${on?' on':''}${d===t?' today':''}${off2&&!on?' rest':''}${inP?'':' out'}${dn===1?' m1':''}${justDid('h',h.id+'|'+d)?' just':''}"${justDid('h',h.id+'|'+d)?jd():''} data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${esc(h.name)}, ${shortDate(d)}${off2?' (descanso)':''}" aria-pressed="${on}"${fut?' disabled':''}>${dn===1?MES3[parse(d).getMonth()]:dn}</button>`};
   const wk=(()=>{const a=cur?t:(ds[ds.length-1]),s0=mondayOf(a);return [...Array(7)].map((_,i)=>addDays(s0,i))})();
   const WDL=['L','M','X','J','V','S','D'];
   const todayHs=hs.filter(h=>habitOn(h,t)),tdone=todayHs.filter(h=>doneOn(t,h.id));
