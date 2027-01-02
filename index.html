@@ -1467,6 +1467,20 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 .mday2:not(.over){border:1px solid transparent!important;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 45%) padding-box,color-mix(in srgb,var(--accent) 16%,var(--surface)) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--cg-l) 80%,transparent),color-mix(in srgb,var(--accent) 20%,transparent) 45%,color-mix(in srgb,var(--accent) 55%,transparent)) border-box!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 30px -18px color-mix(in srgb,var(--accent) 90%,transparent)!important}
 .nbadge,.bnav .badge,nav.tabs .badge{background:radial-gradient(90% 80% at 35% 20%,rgba(255,255,255,.6),transparent 50%),linear-gradient(170deg,#ff7a6b,#e5383b)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 3px 8px -2px rgba(229,56,59,.8)!important}
+
+/* ===== casilla que se llena como un líquido al marcarla ===== */
+@media (prefers-reduced-motion:no-preference){
+  .chk.on.just{overflow:hidden;isolation:isolate;animation:jlChkPop .55s var(--e-spring) calc(620ms + var(--jd,0ms)) both!important;
+    background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)) padding-box,linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16)) border-box!important}
+  .chk.on.just::before,.chk.on.just::after{content:"";position:absolute;left:-60%;width:220%;aspect-ratio:1;top:auto;margin:0;height:auto;border:0;border-radius:41%;pointer-events:none;z-index:0;filter:none;color:inherit;inset:auto auto auto -60%}
+  .chk.on.just::before{background:linear-gradient(180deg,var(--cg-l,var(--accent)),var(--accent) 45%,var(--cg-d,var(--accent)));
+    animation:jlLiquid 1s cubic-bezier(.45,.2,.55,.9) var(--jd,0ms) both}
+  .chk.on.just::after{background:color-mix(in srgb,var(--cg-l,var(--accent)) 60%,transparent);border-radius:38%;
+    animation:jlLiquid2 1s cubic-bezier(.45,.2,.55,.9) var(--jd,0ms) both}
+  .chk.on.just .tk{position:relative;z-index:1;animation:jlTick .32s cubic-bezier(.65,0,.35,1) calc(700ms + var(--jd,0ms)) both!important}
+  @keyframes jlLiquid{0%{top:108%;transform:rotate(0)}100%{top:-62%;transform:rotate(300deg)}}
+  @keyframes jlLiquid2{0%{top:116%;transform:rotate(40deg);opacity:1}75%{opacity:.9}100%{top:-50%;transform:rotate(-220deg);opacity:0}}
+}
 </style>
 
 <div class="splash" id="splash" aria-hidden="true">
@@ -1824,7 +1838,7 @@ const MORE=['sueno','conocimiento','ajustes'];
 /* ---------- animaciones ---------- */
 const calm=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const entering=()=>Date.now()-(ui.enterT||0)<450;
-const justDid=(k,id)=>ui.just&&ui.just.k===k&&ui.just.id===id&&Date.now()-ui.just.t<900;
+const justDid=(k,id)=>ui.just&&ui.just.k===k&&ui.just.id===id&&Date.now()-ui.just.t<1300;
 function markJust(k,id){ui.just={k,id,t:Date.now()}}
 const jd=()=>` style="--jd:-${Math.max(0,Date.now()-((ui.just&&ui.just.t)||Date.now()))}ms"`;
 // números que cuentan desde cero al entrar en una sección
