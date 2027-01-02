@@ -303,7 +303,7 @@ declare
   j   jsonb := public.jl_widget(t, d)::jsonb;
   cur text := coalesce(nullif(j->'config'->>'currency', ''), '€');
   hn  int;  hd  int;  tn int;  td int;
-  nx  text; bud numeric; out numeric; lft int; txt text;
+  nx  text; bud numeric; out numeric; lft int; txt text; rk int := 0; hx jsonb; i int; arr jsonb;
 begin
   select count(*), count(*) filter (where (h->>'done')::boolean) into hn, hd from jsonb_array_elements(j->'habits') h;
   select count(*) filter (where not (x->>'late')::boolean), count(*) filter (where not (x->>'late')::boolean and (x->>'done')::boolean) into tn, td from jsonb_array_elements(j->'tasks') x;
@@ -320,7 +320,22 @@ begin
       || E'\n' || 'Gastos del mes: ' || public.jl_fmt_eur(out, cur) || case when bud > 0 then ' de ' || public.jl_fmt_eur(bud, cur) else '' end
       || case when bud > out then E'\n' || 'Puedes gastar ' || public.jl_fmt_eur(floor((bud - out) / lft), cur) || ' al día'
               when bud > 0 then E'\n' || 'Te has pasado ' || public.jl_fmt_eur(out - bud, cur) else '' end;
-  return json_build_object('texto', txt);
+  -- racha: días seguidos con todos los hábitos hechos (hoy cuenta solo si ya está completo)
+  arr := coalesce(j->'hist', '[]'::jsonb);
+  i := jsonb_array_length(arr) - 1;
+  if i >= 0 and (arr->i->>'n')::int > 0 and (arr->i->>'done')::int < (arr->i->>'n')::int then i := i - 1; end if;
+  while i >= 0 loop
+    hx := arr->i;
+    if (hx->>'n')::int > 0 then exit when (hx->>'done')::int < (hx->>'n')::int; rk := rk + 1; end if;
+    i := i - 1;
+  end loop;
+  return json_build_object('texto', txt,
+    'habitos', case when hn > 0 then hd || '/' || hn else '—' end, 'habitos_pct', case when hn > 0 then round(hd::numeric / hn, 2) else 0 end,
+    'tareas', case when tn > 0 then td || '/' || tn else '—' end, 'tareas_pct', case when tn > 0 then round(td::numeric / tn, 2) else 0 end,
+    'siguiente', coalesce(nx, 'Todo hecho ✓'),
+    'gasto', public.jl_fmt_eur(out, cur), 'presupuesto_pct', case when bud > 0 then round(least(out / bud, 1), 2) else 0 end,
+    'diario', case when bud > out then public.jl_fmt_eur(floor((bud - out) / lft), cur) || '/día' when bud > 0 then 'Sin margen' else '—' end,
+    'racha', rk);
 end $$;
 
 create or replace function public.jl_watch_habitos(t text, d date default (now() at time zone 'Europe/Madrid')::date) returns json
