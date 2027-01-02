@@ -1361,7 +1361,12 @@ details.stats-d[open]>summary::after{transform:rotate(-135deg)}details.stats-d>s
 .hc-bar{flex:1;display:grid;gap:4px;font-size:.78rem}.hc-bar .track{height:6px}
 .calgrid .cal.rest{opacity:.35}.calgrid .cal.out{opacity:.45}
 .calgrid.wk .cal{min-height:38px;font-size:.8rem}
-.calgrid.mo{gap:4px}.calgrid.mo .cal{aspect-ratio:auto;height:30px;min-height:0;font-size:.7rem;border-radius:9px}.calgrid.mo .cal:disabled{opacity:.18}
+.calgrid.mo{gap:4px}.calgrid.mo .cal{aspect-ratio:auto;height:28px;min-height:0;font-size:.68rem;border-radius:8px}.calgrid.mo .cal:disabled{opacity:.14}
+.calgrid .cal.rest{opacity:1;background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--ink) 7%,transparent) 4px 5px);color:color-mix(in srgb,var(--muted) 55%,transparent)}
+.calgrid .cal.m1{font:700 .56rem var(--f-body);letter-spacing:.04em}
+.hc-name{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.hc-name:hover{color:var(--accent)}
+.h-note{margin:-4px 2px 0;font-size:.76rem;color:var(--muted);text-align:center}
+.hcard .hc-hd .muted{font-size:.8rem}
 @media (min-width:900px){.calgrid.mo .cal{height:28px}}
 .hc-more{display:inline-flex;align-items:center;gap:4px;justify-self:start;border:0;background:none;color:var(--muted);font:600 .8rem var(--f-body);cursor:pointer;padding:2px 0}
 .hc-more .ic{width:14px;height:14px;transform:rotate(-90deg);transition:transform .25s var(--e-out)}.hc-more .ic.up{transform:rotate(90deg)}.hc-more:hover{color:var(--ink)}
@@ -1765,6 +1770,7 @@ function pickQuote(){const h=new Date().getHours(),pool=h>=5&&h<12?[...QUOTES.m,
   const last=lsGet('jl-q')||'';let q=pool[Math.floor(Math.random()*pool.length)],tries=0;while(q===last&&tries++<8)q=pool[Math.floor(Math.random()*pool.length)];lsSet('jl-q',q);return q}
 function showQuote(on,fresh){const el=document.getElementById('hoyQ');if(!el)return;el.hidden=!on;if(!on)return;
   if(fresh||!el.textContent){el.textContent=pickQuote();if(!calm()){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}}}
+const MES3=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 const TITLES={mas:'Más',resumen:'Hoy',tareas:'Tareas',habitos:'Hábitos',sueno:'Sueño',dinero:'Dinero',conocimiento:'Notas',ajustes:'Ajustes',semana:'Tu semana'};
 const MORE=['sueno','conocimiento','ajustes'];
 
@@ -2258,28 +2264,31 @@ function sleepCardHTML(){const t=today();
   return sleepCard}
 V.habitos={form:()=>'',
 dyn(){
-  const p=P(),t=today(),hst=habitStats(p),hs=hst.hs;
+  const p=P(),t=today(),cur=isCurrent(),month=p.days>7;
+  // en el mes actual: ventana continua de 5 semanas hasta hoy (no se queda vacía a principio de mes) y estadísticas de los últimos 30 días
+  const roll=cur&&month,win=roll?{s:addDays(mondayOf(t),-28),e:addDays(mondayOf(t),6),days:35}:p,stP=roll?{s:addDays(t,-29),e:t,days:30}:p;
+  const hst=habitStats(stP),hs=hst.hs;
   if(!hs.length)return sleepCardHTML()+habitEmpty();
-  const ds=datesOf(p),off=(parse(p.s).getDay()+6)%7,month=p.days>7,cur=isCurrent(),el=new Set(hst.el);
+  const ds=datesOf(win),off=(parse(win.s).getDay()+6)%7,el=new Set(elapsedOf(win));hst.el=[...el];
   // progreso justo: sobre los días que tocaban y ya han pasado (no sobre todo el mes)
-  const info=hs.map(h=>{const due=hst.el.filter(d=>habitOn(h,d)),c=ds.filter(d=>doneOn(d,h.id)).length,cd=due.filter(d=>doneOn(d,h.id)).length;return{h,c,due:due.length,pct:due.length?Math.round(cd/due.length*100):0,st:streak(h.id)}});
+  const info=hs.map(h=>{const due=hst.el.filter(d=>habitOn(h,d)&&d>=String(h.created||'').slice(0,10)),cd=due.filter(d=>doneOn(d,h.id)).length;return{h,c:cd,due:due.length,pct:due.length?Math.round(cd/due.length*100):0,st:streak(h.id)}});
   const best=Math.max(0,...info.map(i=>i.st));
-  const cell=(h,d,inP=true)=>{const on=doneOn(d,h.id),fut=d>t,off2=!habitOn(h,d);return `<button class="cal${on?' on':''}${d===t?' today':''}${off2&&!on?' rest':''}${inP?'':' out'}${justDid('h',h.id+'|'+d)?' just':''}" data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${esc(h.name)}, ${shortDate(d)}" aria-pressed="${on}"${fut?' disabled':''}>${parse(d).getDate()}</button>`};
+  const cell=(h,d,inP=true)=>{const on=doneOn(d,h.id),fut=d>t,off2=!habitOn(h,d),dn=parse(d).getDate();return `<button class="cal${on?' on':''}${d===t?' today':''}${off2&&!on?' rest':''}${inP?'':' out'}${dn===1?' m1':''}${justDid('h',h.id+'|'+d)?' just':''}" data-act="tog" data-d="${d}" data-h="${h.id}" aria-label="${esc(h.name)}, ${shortDate(d)}${off2?' (descanso)':''}" aria-pressed="${on}"${fut?' disabled':''}>${dn===1?MES3[parse(d).getMonth()]:dn}</button>`};
   const wk=(()=>{const a=cur?t:(ds[ds.length-1]),s0=mondayOf(a);return [...Array(7)].map((_,i)=>addDays(s0,i))})();
   const WDL=['L','M','X','J','V','S','D'];
   const todayHs=hs.filter(h=>habitOn(h,t)),tdone=todayHs.filter(h=>doneOn(t,h.id));
   const chip=h=>{const on=doneOn(t,h.id),j=justDid('h',h.id+'|'+t);return `<button class="hchip${on?' on':''}${j?' just':''}" data-fk="c${esc(h.id)}" data-act="tog" data-d="${t}" data-h="${h.id}" aria-pressed="${on}" aria-label="${on?'Desmarcar':'Marcar'} ${esc(h.name)}"><span class="chk${on?' on':''}${j?' just':''}"${j?jd():''}>${TKSVG}</span><span class="hc-n">${esc(h.name)}</span>${h.time?`<span class="hc-t">${h.time}</span>`:''}</button>`};
   const card=({h,c,due,pct,st})=>{const open=true;
     return `<section class="panel hcard" aria-label="${esc(h.name)}">
-    <div class="hc-hd"><div class="hc-tt"><h2>${esc(h.name)}${exTag(h)}</h2><span class="muted">${hTimeTxt(h)}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</span></div>
+    <div class="hc-hd"><div class="hc-tt"><h2><button class="hc-name" data-act="hdetail" data-id="${esc(h.id)}" title="Ver historial">${esc(h.name)}</button>${exTag(h)}</h2><span class="muted">${hTimeTxt(h)}${habitDays(h).length===7?'todos los días':habitDays(h).map(x=>WD.find(w=>+w[0]===x)[1]).join(' ')}</span></div>
       <div class="hcount">${streakPill(st)}<button class="n-ic" data-act="habSched" data-id="${esc(h.id)}" aria-label="Editar ${esc(h.name)}" title="Editar hábito">${svg(IC.edit)}</button></div></div>
-    <div class="hc-pr"><span class="hc-big">${pct}<small>%</small></span><div class="hc-bar"><div class="track"><div class="fill" style="width:${Math.min(100,pct)}%"></div></div><span class="muted">${c} de ${due} ${due===1?'día':'días'} ${cur?'hasta hoy':''}</span></div></div>
+    <div class="hc-pr"><span class="hc-big">${pct}<small>%</small></span><div class="hc-bar"><div class="track"><div class="fill" style="width:${Math.min(100,pct)}%"></div></div><span class="muted">${c} de ${due} ${due===1?'día':'días'} ${roll?'· últimas 5 semanas':cur?'hasta hoy':''}</span></div></div>
     ${open?`<div class="calgrid${month?' mo':' wk'}">${WDL.map(x=>`<span class="wd">${x}</span>`).join('')}${month?'<span></span>'.repeat(off):''}${ds.map(d=>cell(h,d)).join('')}</div>`
       :`<div class="calgrid wk">${WDL.map(x=>`<span class="wd">${x}</span>`).join('')}${wk.map(d=>cell(h,d,el.has(d)||d>t)).join('')}</div>`}
   </section>`};
   return `${cur?perfectBanner():''}${sleepCardHTML()}
-  ${hs.length>1?`<div class="h-top"><button class="btn sm ghost" data-act="sheet" data-k="horder">${svg(IC.sort)}Ordenar hábitos</button></div>`:''}
-  <div class="tstrip hstrip"><div><b>${hst.pct}%</b><span>cumplimiento</span></div><div><b>${hst.perfect}/${hst.el.length}</b><span>días perfectos</span></div><div><b>${best}</b><span>mejor racha</span></div></div>
+  <div class="tstrip hstrip"><div><b>${habitStats(stP).pct}%</b><span>cumplimiento</span></div><div><b>${habitStats(stP).perfect}</b><span>días perfectos</span></div><div><b>${best}</b><span>mejor racha</span></div></div>
+  ${roll?'<p class="h-note">Últimos 30 días · toca el nombre de un hábito para ver su historial</p>':''}
   ${cur&&todayHs.length?`<section class="panel htoday"><div class="hd"><h2>Hoy</h2><span class="muted">${tdone.length} de ${todayHs.length}</span></div>
     <div class="hchips">${[...todayHs.filter(h=>!doneOn(t,h.id)),...tdone].map(chip).join('')}</div></section>`:''}
   <div class="hgrid">${info.map(card).join('')}</div>
