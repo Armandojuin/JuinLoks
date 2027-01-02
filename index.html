@@ -1408,7 +1408,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
   <div class="splash-in">
     <svg class="sp-mark hz-mark" aria-hidden="true" viewBox="152 432 720 160"><defs><linearGradient id="hzS" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" style="stop-color:var(--hz)" stop-opacity="0"/><stop offset=".3" style="stop-color:var(--hz)"/><stop offset=".7" style="stop-color:var(--hz)"/><stop offset="1" style="stop-color:var(--hz)" stop-opacity="0"/></linearGradient><radialGradient id="hzrS" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient><filter id="hzbS" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse class="hz-halo" cx="512" cy="512" rx="330" ry="70" fill="url(#hzrS)"/><rect class="hz-glow" x="192" y="500" width="640" height="24" rx="12" fill="url(#hzS)" filter="url(#hzbS)"/><rect class="hz-line" x="192" y="507" width="640" height="10" rx="5" fill="url(#hzS)"/></svg>
     <div class="sp-word"><span>Astren</span></div>
-    <div class="sp-tag">Haz que tu día brille.</div>
+    <div class="sp-tag">Tu vida en orden.</div>
   </div>
 </div>
 <div class="minibar" id="minibar" aria-hidden="true"><span id="mbTitle">Hoy</span></div>
@@ -2138,7 +2138,7 @@ function onboard(){if(document.getElementById('onb'))return;ui.onb={step:0,habit
 function onbRender(dir=1){const el=document.getElementById('onb');if(!el)return;const st=ui.onb.step;let cur=(S.config.accent||DEF_ACCENT).toLowerCase();
   const pages=[
    `<div class="onb-art"><svg class=" hz-mark" aria-hidden="true" viewBox="152 432 720 160"><defs><linearGradient id="hzO" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" style="stop-color:var(--hz)" stop-opacity="0"/><stop offset=".3" style="stop-color:var(--hz)"/><stop offset=".7" style="stop-color:var(--hz)"/><stop offset="1" style="stop-color:var(--hz)" stop-opacity="0"/></linearGradient><radialGradient id="hzrO" cx=".5" cy=".5" r=".5"><stop offset="0" style="stop-color:var(--lg1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--lg2)" stop-opacity="0"/></radialGradient><filter id="hzbO" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><ellipse class="hz-halo" cx="512" cy="512" rx="330" ry="70" fill="url(#hzrO)"/><rect class="hz-glow" x="192" y="500" width="640" height="24" rx="12" fill="url(#hzO)" filter="url(#hzbO)"/><rect class="hz-line" x="192" y="507" width="640" height="10" rx="5" fill="url(#hzO)"/></svg></div>
-    <h2>Haz que tu día brille</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
+    <h2>Tu vida en orden</h2><p>Hábitos, tareas, sueño, dinero y notas en una sola app. Vamos a dejarla a tu gusto en dos pasos.</p>`,
    `<h2>Elige tu color</h2><p>Puedes cambiarlo cuando quieras en Ajustes.</p>
     <div class="lbl">Color de los detalles</div><div class="swatches onb-sw">${ACCENTS.map(([n,c])=>`<button class="sw ${cur===c?'on':''}" style="background:${c}" data-act="onbAccent" data-c="${c}" aria-label="${n}"></button>`).join('')}</div>
     <div class="onb-prev"><span class="chk on">${TKSVG}</span><b>Así se verán tus hábitos</b><span class="pill tt" style="--tc:var(--accent)">${svg(IC.flame)}5</span></div>`,
@@ -3020,7 +3020,7 @@ dyn(){let cur=(S.config.accent||DEF_ACCENT).toLowerCase();if(cur==='#0a0a0a')cur
     ${pend?`<div class="notice" style="margin:0"><span>Esta copia tiene <strong>${pend._n} registros</strong>. Importarla <strong>reemplazará</strong> todos tus datos actuales.</span><button class="btn sm" data-act="impOk">Reemplazar mis datos</button><button class="btn sm ghost" data-act="impCancel">Cancelar</button></div>`:''}
   </section>
   </div>
-  <p class="aj-foot">Astren · Haz que tu día brille.</p>`}};
+  <p class="aj-foot">Astren · Tu vida en orden.</p>`}};
 const THEMES=[['auto','Automático'],['light','Claro'],['dark','Oscuro']];
 IC.sync='<path d="M20 11a8 8 0 0 0-14.5-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.5 4.5M20 20v-3.5h-3.5"/>';
 IC.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';
