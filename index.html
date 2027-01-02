@@ -714,6 +714,12 @@ i.tbt{font-style:italic;font-family:Georgia,serif}
 .hv-days{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}.hv-days[hidden],.hv-d[hidden]{display:none}
 .hv-d{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;font-size:.92rem}.hv-d input,.hv-d select{width:auto;min-width:0;padding:6px 8px}.hv-d input{min-width:104px}
 .sh-f select:disabled{opacity:.4}
+.hoy-q{margin:-2px 0 16px;font:italic 400 .88rem/1.45 var(--f-body);color:color-mix(in srgb,var(--ink) 50%,transparent);letter-spacing:.003em;cursor:pointer;-webkit-tap-highlight-color:transparent;max-width:42ch;text-wrap:pretty}
+.hoy-q[hidden]{display:none}
+.hoy-q::before{content:"";display:inline-block;width:14px;height:1px;margin:0 8px 0 0;vertical-align:middle;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 85%,#fff));box-shadow:0 0 8px color-mix(in srgb,var(--accent) 70%,transparent)}
+@media (min-width:900px){.hoy-q{margin:0 0 20px}}
+@media (prefers-reduced-motion:no-preference){.hoy-q.in{animation:hqIn .7s var(--e-out) both}@keyframes hqIn{from{opacity:0;filter:blur(4px);transform:translateY(4px)}}}
+body.n-editing .hoy-q{display:none}
 .opt.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:68px;padding:0 18px;text-align:left}
 .opt.wide .ow{display:grid;gap:2px;margin:0;font-size:.95rem;color:var(--ink)}
 .opt.wide .ow span{font-size:.75rem;color:var(--muted);font-weight:400}
@@ -1424,6 +1430,7 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
     <div class="ttl"><div class="date" id="todayLabel"></div><h1 id="ptitle">Hoy</h1></div>
     <div class="hdr-r"><div class="hdr-top"><span class="brand mini"><svg class="lmark" aria-hidden="true" viewBox="0 0 1024 1024"><defs><linearGradient id="htH" gradientUnits="userSpaceOnUse" x1="192" y1="0" x2="832" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="htrH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4fc3ff" stop-opacity=".35"/><stop offset="1" stop-color="#2348ff" stop-opacity="0"/></radialGradient><filter id="htbH" x="-20%" y="-400%" width="140%" height="900%"><feGaussianBlur stdDeviation="14"/></filter></defs><rect width="1024" height="1024" rx="230" fill="#000" class="ht-tile"/><ellipse cx="512" cy="512" rx="330" ry="70" fill="url(#htrH)"/><rect x="192" y="464" width="640" height="96" rx="48" fill="url(#htH)" filter="url(#htbH)" opacity=".8"/><rect x="192" y="492" width="640" height="40" rx="20" fill="url(#htH)"/></svg><span>Astren</span></span></div><div class="sync" id="sync"></div></div><button class="avbtn" id="avbtn" data-route="ajustes" aria-label="Ajustes" title="Ajustes"></button>
   </header>
+  <p class="hoy-q" id="hoyQ" data-act="quote" role="button" tabindex="0" title="Toca para otra frase" hidden></p>
   <nav class="tabs" id="tabs" aria-label="Secciones">
     <button data-route="resumen" data-ico="hoy"><span class="bl">Hoy</span></button>
     <button data-route="tareas" data-ico="tareas"><span class="bl">Tareas</span><i class="bdg" data-b="tareas"></i></button>
@@ -1749,6 +1756,15 @@ const CATIC={Comida:'<path d="M3 4h2l2 11h11l2-8H6M9 19.5h.01M17 19.5h.01"/>',Vi
   Regalo:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>'};
 const svg=(p,cls='ic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const hm=h=>{const hh=Math.floor(h),mm=Math.round((h-hh)*60);return mm===60?`${hh+1}:00`:`${hh}:${pad(mm)}`};
+/* frase del día: cambia cada vez que entras en Hoy (y al tocarla) */
+const QUOTES={
+  m:['Empieza por lo pequeño. El resto viene solo.','Hoy no hace falta hacerlo todo, solo empezar.','Un buen día se construye desde la primera hora.','Lo que haces cada mañana es lo que eres cada año.','Primero lo importante. Después, todo lo demás.','Un paso hoy vale más que diez mañana.','Despacio también se llega, si no paras.','Haz hoy lo que tu yo de mañana te agradecerá.','La energía de la mañana es para lo que de verdad importa.','Cada día es una página en blanco. Escribe bien la primera línea.'],
+  d:['No tienes que ser perfecto, solo constante.','La disciplina es elegir lo que quieres de verdad, no lo que quieres ahora.','Pequeños hábitos, grandes cambios.','Hecho es mejor que perfecto.','La constancia gana a la intensidad.','Si cuesta, es que estás creciendo.','Tu futuro se decide en lo que haces hoy, no en lo que planeas.','Orden fuera, calma dentro.','Lo que se mide, mejora.','No cuentes los días, haz que los días cuenten.','Una tarea cada vez. Sin prisa, sin pausa.','Cuida tu tiempo como cuidas tu dinero.','La motivación te arranca; el hábito te mantiene.','El mejor momento para empezar fue ayer. El segundo mejor, ahora.','Menos, pero mejor.','Si no sabes por dónde empezar, empieza por lo más fácil.','Cada hábito cumplido es un voto por la persona que quieres ser.','Avanzar un poco sigue siendo avanzar.','Lo simple, hecho a diario, se vuelve extraordinario.','Enfócate en el proceso y el resultado llegará.','Ahorrar también es una forma de cuidarte.','Nadie lo hace todo. Los que avanzan hacen lo suficiente cada día.','Organizarte es regalarte tiempo.','No es falta de tiempo, es falta de prioridades.','La racha no se rompe por un mal día, se rompe por dos.','Haz que tu día brille, aunque sea un poco.','Donde pones tu atención, pones tu vida.','Empieza donde estás, con lo que tienes.','Tu vida en orden, un día a la vez.','Lo importante rara vez es urgente. Hazle hueco.'],
+  n:['Descansar también es avanzar.','Hoy ya has hecho bastante. Mañana, más.','Cierra el día con calma; mañana será otra oportunidad.','Lo que no salió hoy puede salir mañana.','Dormir bien es el primer hábito de un buen día.','Agradece lo que hiciste, aunque fuera poco.','Apaga la pantalla y recarga la mente.','Un buen final de día empieza un buen mañana.','Repasa, suelta y descansa.','Mañana vuelves con más fuerza.']};
+function pickQuote(){const h=new Date().getHours(),pool=h>=5&&h<12?[...QUOTES.m,...QUOTES.d.slice(0,8)]:h>=21||h<5?[...QUOTES.n,...QUOTES.d.slice(0,6)]:QUOTES.d;
+  const last=lsGet('jl-q')||'';let q=pool[Math.floor(Math.random()*pool.length)],tries=0;while(q===last&&tries++<8)q=pool[Math.floor(Math.random()*pool.length)];lsSet('jl-q',q);return q}
+function showQuote(on,fresh){const el=document.getElementById('hoyQ');if(!el)return;el.hidden=!on;if(!on)return;
+  if(fresh||!el.textContent){el.textContent=pickQuote();if(!calm()){el.classList.remove('in');void el.offsetWidth;el.classList.add('in')}}}
 const TITLES={mas:'Más',resumen:'Hoy',tareas:'Tareas',habitos:'Hábitos',sueno:'Sueño',dinero:'Dinero',conocimiento:'Notas',ajustes:'Ajustes',semana:'Tu semana'};
 const MORE=['sueno','conocimiento','ajustes'];
 
@@ -3196,6 +3212,7 @@ function go(r){
   const par={sueno:'habitos',semana:'resumen',mas:'resumen'}[r]||r;
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.route===par?'page':'false'));
   if(MORE.includes(r)){ui.lastMore=r;lsSet('jl-more',r)}
+  showQuote(r==='resumen',r==='resumen'&&ui.qRoute!=='resumen');ui.qRoute=r;
   document.getElementById('ptitle').textContent=TITLES[r]||'';{const mb=document.getElementById('mbTitle');if(mb)mb.textContent=TITLES[r]||''}document.title=(TITLES[r]?TITLES[r]+' · ':'')+'Astren';
   document.querySelectorAll('#bnav [data-route]').forEach(b=>{const on=b.dataset.route===par;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   const sn=document.getElementById('subnav');sn.hidden=true;sn.querySelectorAll('[data-route]').forEach(b=>b.setAttribute('aria-current',b.dataset.route===r?'page':'false'));
@@ -3249,6 +3266,7 @@ document.addEventListener('click',e=>{
   else if(a==='icsOne'){const e2=ui.edit;if(e2.k==='t'){const r=S.tasks[e2.id];if(!r||!r.date){toast('Pon una fecha a la tarea primero');return}downloadICS('tarea.ics',icsCal([icsTask({...r,id:e2.id},true)]))}else{const h=S.habits[e2.id];if(!h||!(h.time||hVary(h))){toast('Pon una hora al hábito primero');return}downloadICS('habito.ics',icsCal([icsHabit({...h,id:e2.id},true)]))}}
   else if(a==='icsAll')exportAll();
   else if(a==='makeFeed')makeFeed();
+  else if(a==='quote'){sfx('tap');showQuote(true,true)}
   else if(a==='wgMake')wgMake();
   else if(a==='wMake')wMake();
   else if(a==='aMake')aMake();
