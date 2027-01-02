@@ -784,6 +784,7 @@ body.n-full-note .n-tb{justify-content:center}
 .notes .n-ic.on,.notes .n-ic[aria-pressed="true"]{background:color-mix(in srgb,var(--nt) 22%,transparent);color:var(--nt)}
 .notes .n-vt{background:none;border:0;padding:0}
 .notes .n-vt button{color:var(--nt);opacity:.45}.notes .n-vt button[aria-pressed="true"]{background:none;color:var(--nt);opacity:1}
+.notes .n-gsearch{margin:0 0 4px}
 .notes .n-search{border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent);min-height:36px;padding:0 8px;gap:6px}
 .notes .n-search input{padding:6px 0;font:400 1rem var(--f-body)}
 /* subcarpetas como filas */
@@ -822,7 +823,7 @@ body.n-full-note .n-tb{justify-content:center}
 /* galería */
 .notes .n-card{background:none;border:0;padding:0;gap:3px;align-items:center;text-align:center;overflow:visible}
 .notes .n-card::before{display:none}
-.notes .n-thumb{position:relative;width:100%;aspect-ratio:4/5;box-sizing:border-box;border-radius:10px;background:var(--grp);border:.5px solid var(--sep);padding:9px;display:flex;flex-direction:column;gap:4px;overflow:hidden;text-align:left;font-size:.55rem;line-height:1.35;color:var(--muted);box-shadow:0 2px 8px -4px rgba(0,0,0,.25);transition:transform .2s}
+.notes .n-thumb{position:relative;width:100%;aspect-ratio:1/1;box-sizing:border-box;border-radius:10px;background:var(--grp);border:.5px solid var(--sep);padding:9px;display:flex;flex-direction:column;gap:4px;overflow:hidden;text-align:left;font-size:.55rem;line-height:1.35;color:var(--muted);box-shadow:0 2px 8px -4px rgba(0,0,0,.25);transition:transform .2s}
 .notes .n-thumb b{font-size:.66rem;color:var(--ink);font-weight:700}
 .notes .n-thumb .n-cp{font-size:.55rem;-webkit-line-clamp:9}
 .notes .n-thumb .n-ccode{font-size:.5rem;padding:4px;border-radius:5px}
@@ -1443,6 +1444,10 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 .bnav .nav-ind,nav.tabs .nav-ind,.bnav button.on,.bnav button[aria-current="page"],nav.tabs button[aria-current="page"],.ms-ind,.ktabs button[aria-pressed="true"],.seg button.on,#pbar .seg button.on,.pbar .seg button.on,.n-vt button[aria-pressed="true"],.n-ic.on,.n-ic[aria-pressed="true"]{
   background:var(--cg-glass)!important;box-shadow:var(--cg-in),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px -8px color-mix(in srgb,var(--accent) 70%,transparent)!important;border-color:rgba(255,255,255,.22)!important}
 .ms[data-t="ingreso"] .ms-ind{--accent:#22c55e}
+.notes{--cg-l:color-mix(in srgb,var(--nt) 70%,#fff);--cg-d:color-mix(in srgb,var(--nt) 85%,#000);
+  --cg-glass:radial-gradient(140% 90% at 20% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),radial-gradient(120% 80% at 80% 110%,rgba(255,255,255,.14),rgba(255,255,255,0) 50%),linear-gradient(160deg,color-mix(in srgb,var(--cg-l) 72%,transparent),color-mix(in srgb,var(--nt) 80%,transparent) 50%,color-mix(in srgb,var(--cg-d) 84%,transparent))}
+.notes .n-ic.on,.notes .n-ic[aria-pressed="true"],.notes .n-vt button[aria-pressed="true"],.notes .btn:not(.ghost),.notes .chk.on{color:#1d1600!important;opacity:1}
+.notes .n-ic.on .ic,.notes .n-vt button[aria-pressed="true"] .ic{stroke-width:2.2}
 /* casillas y días marcados */
 .chk.on,.cal.on{border:1px solid transparent!important;background:var(--cg-glass) padding-box,var(--cg-rim) border-box!important;box-shadow:var(--cg-in),0 4px 12px -6px color-mix(in srgb,var(--accent) 70%,transparent)!important}
 .chk.on .tk{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
@@ -2775,6 +2780,7 @@ const TB=[['h1','Título','<b class="tbt">T</b>'],['h2','Encabezado','<b class="
 function notesShell(){return `<div id="notesApp" class="notes" data-lv="${NT.level}">
   <aside class="n-col n-folders" aria-label="Carpetas">
     <div class="n-recentw" id="nRecentW"><div class="n-sh"><h2>Recientes</h2></div><div class="n-recent" id="nRecent"></div></div>
+    <label class="n-search n-gsearch">${svg(IC.search)}<input id="ngq" type="search" placeholder="Buscar en todas las notas" aria-label="Buscar en todas las notas" autocomplete="off" enterkeyhint="search"></label>
     <div class="n-sh"><h2>Carpetas</h2></div>
     <div class="n-flist" id="nFolders"></div>
     <div class="n-tagside" id="nTagSide"></div>
@@ -3044,6 +3050,7 @@ document.addEventListener('selectionchange',()=>{if(document.getElementById('nEd
 document.addEventListener('mousedown',e=>{if(e.target.closest('#nTb button,#nTbl button,#nHl button'))e.preventDefault()});
 document.addEventListener('input',e=>{if(e.target.id==='nEd'){noteChanged();requestAnimationFrame(caretVisible);const n=S.notes[NT.note];if(n){clearTimeout(NT.infoT);NT.infoT=setTimeout(()=>{const ed=document.getElementById('nEd');if(ed)renderInfo({...n,id:'_live',updated:'_'+Date.now(),html:ed.innerHTML,folder:n.folder})},400)}}
   else if(e.target.id==='nq'){NT.q=e.target.value;notesRefresh()}
+  else if(e.target.id==='ngq'){const v=e.target.value;NT.q=v;NT.tag='';if(v.trim()){NT.folder='all';const q=document.getElementById('nq');if(q)q.value=v;const mob=window.matchMedia('(max-width:899px)').matches;if(mob&&NT.level==='folders'){setLevel('list');notesRefresh();const q2=document.getElementById('nq');if(q2){q2.focus({preventScroll:true});try{q2.setSelectionRange(v.length,v.length)}catch(_){}}e.target.value='';return}}notesRefresh()}
   else if(e.target.id==='mq'){ui.mq=e.target.value;const pos=e.target.selectionStart;renderDyn();const n=document.getElementById('mq');if(n){n.focus({preventScroll:true});try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 document.addEventListener('change',e=>{
   {const f=e.target.closest&&e.target.closest('form[data-form=habit],form[data-form=habitslot]');if(f&&(e.target.name==='vary'||e.target.name==='days'||e.target.name==='time')){
