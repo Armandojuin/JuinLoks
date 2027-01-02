@@ -20,43 +20,6 @@ var TB={negro:"#000000",grafito:"#18181b",noche:"#0a0f1c",blanco:"#eef0f4",papel
 <script src="config.js?v=2"></script>
 <script src="vendor/supabase.js"></script>
 <style>html{background:#000}html[data-mode="light"]{background:#eef0f4}body{margin:0;background:transparent}img{max-width:100%}[hidden]{display:none!important}
-/* ===== Estilo cristal (glass) ===== */
-:root{--g-fill:rgba(255,255,255,.055);--g-fill2:rgba(255,255,255,.085);--g-brd:rgba(255,255,255,.12);--g-brd2:rgba(255,255,255,.2);--g-hi:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 .5px rgba(255,255,255,.04);--g-sh:0 18px 40px -22px rgba(0,0,0,.85);--g-blur:blur(26px) saturate(175%)}
-html{background:#03050a!important}body{background:transparent!important}
-body::before{content:"";position:fixed;inset:-20vh -20vw;z-index:-1;pointer-events:none;
-  background:radial-gradient(42vmax 38vmax at 12% 8%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 62%),
-             radial-gradient(38vmax 34vmax at 92% 22%,rgba(120,80,255,.22),transparent 60%),
-             radial-gradient(46vmax 40vmax at 70% 96%,rgba(40,200,255,.16),transparent 62%),
-             radial-gradient(30vmax 26vmax at 8% 78%,rgba(255,90,170,.10),transparent 60%),#03050a;
-  filter:saturate(120%)}
-@media (prefers-reduced-motion:no-preference){body::before{animation:gDrift 38s ease-in-out infinite alternate}@keyframes gDrift{to{transform:translate3d(3vw,-2vh,0) scale(1.06)}}}
-.panel,.tile,.hero,.mhero,.tstrip>div,.tstrip>button,.hstrip>div,.next,.mfix,.w-sc,.w-prev,.mday2,.notes,.wg-k{
-  background:linear-gradient(155deg,var(--g-fill2),var(--g-fill) 55%,rgba(255,255,255,.03))!important;
-  border:1px solid var(--g-brd)!important;box-shadow:var(--g-hi),var(--g-sh)!important;
-  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
-.panel::after,.hero::after,.mhero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.07),transparent 32%);mix-blend-mode:screen}
-.hero,.mhero{position:relative}
-.next,.mfix,.mday2,.tstrip>div,.hstrip>div{-webkit-backdrop-filter:none;backdrop-filter:none}
-.sheet{background:linear-gradient(170deg,rgba(28,32,44,.78),rgba(12,14,20,.86))!important;border:1px solid var(--g-brd2)!important;border-bottom:0!important;
-  -webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 -30px 80px -30px rgba(0,0,0,.9)!important}
-.sheet-bg.open{background:rgba(2,4,10,.42)!important}
-@media (max-width:899px){
-  .bnav{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;border:1px solid var(--g-brd2)!important;
-    -webkit-backdrop-filter:blur(30px) saturate(190%)!important;backdrop-filter:blur(30px) saturate(190%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 40px -14px rgba(0,0,0,.8)!important}
-  .minibar{background:linear-gradient(180deg,rgba(6,8,14,.55),rgba(6,8,14,.25))!important;-webkit-backdrop-filter:blur(24px) saturate(180%)!important;backdrop-filter:blur(24px) saturate(180%)!important;border-bottom:1px solid rgba(255,255,255,.08)}
-}
-nav.tabs{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035))!important;border:1px solid var(--g-brd2)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-hi),var(--g-sh)!important}
-.fab{background:radial-gradient(120% 120% at 30% 20%,color-mix(in srgb,var(--accent) 55%,#fff),var(--accent) 55%,color-mix(in srgb,var(--accent) 70%,#000))!important;
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -6px 14px rgba(0,0,0,.25),0 12px 30px -8px color-mix(in srgb,var(--accent) 80%,transparent),0 0 0 1px rgba(255,255,255,.18)!important}
-.btn:not(.ghost):not(.sm.ghost){background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent) 60%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -12px color-mix(in srgb,var(--accent) 90%,transparent)!important;border:1px solid rgba(255,255,255,.14)!important}
-.btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid var(--g-brd)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-input,select,textarea{background-color:rgba(255,255,255,.05)!important;border-color:var(--g-brd)!important}
-.ktabs,.seg,#pbar .seg,.ms-seg,.n-vt{background:rgba(255,255,255,.06)!important;border-color:var(--g-brd)!important}
-.cal,.key{background-color:rgba(255,255,255,.06)}
-.chip,.catb,.ms-cat,.ms-days button,.ms-other,.ms-note,.n-tag{background-color:rgba(255,255,255,.05)!important;border-color:var(--g-brd)!important}
-.track,.bud,.daybar,.dayprog,.cb-bar,.hc-bar .track{background:rgba(255,255,255,.08)!important}
-@media (prefers-reduced-transparency:reduce){.panel,.tile,.hero,.mhero,.sheet,.bnav,nav.tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#10131b!important}}
 </style>
 </head>
 <body>
@@ -1458,6 +1421,81 @@ a.ring:hover{background:var(--glow-soft)}a.ring:active{transform:scale(.95)}a.ri
 .ag-col{border-left:1px solid var(--line);background-position:0 -1px}
 .ev{font-family:var(--f-body)}
 @media (prefers-reduced-motion:no-preference){.fill,.prog i{transition:width .3s ease}.tile,.panel{transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease}}
+/* ===== Estilo cristal (glass) v2: cristal líquido ===== */
+:root{
+  --g-fill:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.028) 45%,rgba(255,255,255,.045));
+  --g-rim:linear-gradient(150deg,rgba(255,255,255,.5),rgba(255,255,255,.1) 22%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.08) 75%,rgba(255,255,255,.26));
+  --g-in:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),inset 0 0 24px rgba(255,255,255,.025);
+  --g-out:0 24px 50px -28px rgba(0,0,0,.95),0 2px 6px -2px rgba(0,0,0,.5);
+  --g-blur:blur(30px) saturate(180%) brightness(1.04);
+  --acc-l:color-mix(in srgb,var(--accent) 55%,#fff);--acc-d:color-mix(in srgb,var(--accent) 80%,#000)}
+html{background:#02040a!important}body{background:transparent!important}
+body::before{content:"";position:fixed;inset:-25vh -25vw;z-index:-2;pointer-events:none;
+  background:radial-gradient(40vmax 34vmax at 18% 6%,color-mix(in srgb,var(--accent) 38%,transparent),transparent 64%),
+             radial-gradient(34vmax 30vmax at 88% 18%,rgba(124,92,255,.26),transparent 62%),
+             radial-gradient(44vmax 36vmax at 76% 92%,rgba(34,190,255,.18),transparent 64%),
+             radial-gradient(26vmax 22vmax at 6% 72%,rgba(255,110,190,.1),transparent 62%),#02040a}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:no-preference){body::before{animation:gDrift 40s ease-in-out infinite alternate}@keyframes gDrift{to{transform:translate3d(3vw,-3vh,0) scale(1.07) rotate(2deg)}}}
+/* superficies de cristal: relleno translúcido + borde de luz en degradado + brillo superior */
+.panel,.tile,.hero,.mhero,.rings,.notes,.w-sc,.w-prev,.wg-k,nav.tabs{
+  border:1px solid transparent!important;background:var(--g-fill) padding-box,var(--g-rim) border-box!important;
+  box-shadow:var(--g-in),var(--g-out)!important;-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.panel,.hero,.mhero{position:relative;isolation:isolate}
+.panel::before,.hero::before,.mhero::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);opacity:.7}
+.panel::after,.hero::after,.mhero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 60% at 20% -10%,rgba(255,255,255,.09),transparent 55%)}
+/* piezas internas: cristal más fino sin desenfoque (rendimiento) */
+.next,.mfix,.mday2,.tstrip>div,.tstrip>button,.hstrip>div,.hchip,.streak,.n-fi,.ms-cat,.ms-days button,.ms-other,.ms-note,.chip,.catb,.ms-fqc,.n-tag,.cb{
+  border:1px solid transparent!important;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025)) padding-box,linear-gradient(150deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 40%,rgba(255,255,255,.14)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 20px -14px rgba(0,0,0,.9)!important}
+.ms-cat.on,.hchip.on,.ms-days button[aria-pressed="true"],.ms-fqc.on{background:linear-gradient(160deg,color-mix(in srgb,var(--cc,var(--accent)) 34%,transparent),color-mix(in srgb,var(--cc,var(--accent)) 12%,transparent)) padding-box,linear-gradient(150deg,rgba(255,255,255,.5),color-mix(in srgb,var(--cc,var(--accent)) 60%,transparent) 50%,rgba(255,255,255,.2)) border-box!important}
+/* anillos: disco de cristal con volumen y trazo en degradado luminoso */
+.rings{padding:18px 8px!important}
+.rw::before{content:"";position:absolute;inset:9%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.2),rgba(255,255,255,.04) 48%,rgba(0,0,0,.18) 100%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.35),0 8px 20px -10px rgba(0,0,0,.9)}
+.rw svg{position:relative}
+.rt{stroke:rgba(255,255,255,.07)!important;stroke-width:6.5!important}
+.rp{stroke-width:6.5!important;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 80%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 45%,transparent))!important}
+.rg-a{stop-color:var(--acc-l)}.rg-b{stop-color:var(--accent)}
+.rv{position:absolute!important;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+/* casillas y días: botones de cristal; al marcarlos, cristal de color brillante */
+.chk,.cal{border:1px solid transparent!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02)) padding-box,linear-gradient(150deg,rgba(255,255,255,.36),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
+.chk.on,.cal.on{background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.5),transparent 45%) padding-box,linear-gradient(170deg,var(--acc-l),var(--accent) 55%,var(--acc-d)) padding-box,linear-gradient(150deg,rgba(255,255,255,.7),rgba(255,255,255,.15) 50%,rgba(255,255,255,.35)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px -6px color-mix(in srgb,var(--accent) 90%,transparent)!important;color:#fff!important}
+.calgrid .cal.rest:not(.on){background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(255,255,255,.05) 4px 5px) padding-box,linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.03) 50%,rgba(255,255,255,.08)) border-box!important}
+.cal:disabled{opacity:.25}
+/* barras de progreso con brillo */
+.track,.bud,.daybar,.dayprog,.cb-bar,.n-bar{background:rgba(255,255,255,.07)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.fill,.bud-f,.dayprog i,.cb-bar i{background:linear-gradient(90deg,var(--accent),var(--acc-l))!important;box-shadow:0 0 12px -2px color-mix(in srgb,var(--accent) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+/* botones */
+.btn:not(.ghost){border:1px solid transparent!important;background:radial-gradient(120% 100% at 30% 0%,rgba(255,255,255,.35),transparent 50%) padding-box,linear-gradient(175deg,var(--acc-l),var(--accent) 60%,var(--acc-d)) padding-box,linear-gradient(150deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 50%,rgba(255,255,255,.3)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 26px -12px color-mix(in srgb,var(--accent) 90%,transparent)!important}
+.btn.ghost,.n-ic:not(.on){-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.btn.ghost{border:1px solid transparent!important;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025)) padding-box,linear-gradient(150deg,rgba(255,255,255,.32),rgba(255,255,255,.05) 50%,rgba(255,255,255,.15)) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important}
+.fab{border:1px solid rgba(255,255,255,.35)!important;background:radial-gradient(90% 80% at 32% 18%,rgba(255,255,255,.6),transparent 45%),linear-gradient(170deg,var(--acc-l),var(--accent) 55%,var(--acc-d))!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -8px 16px rgba(0,0,0,.25),0 14px 34px -10px color-mix(in srgb,var(--accent) 90%,transparent)!important}
+.avbtn{background:radial-gradient(90% 80% at 32% 18%,rgba(255,255,255,.55),transparent 45%),linear-gradient(170deg,var(--acc-l),var(--accent) 55%,var(--acc-d))!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 6px 18px -6px color-mix(in srgb,var(--accent) 90%,transparent)!important}
+/* barra inferior, hoja y barra superior: cristal intenso */
+.sheet{border:1px solid transparent!important;border-bottom:0!important;background:linear-gradient(170deg,rgba(30,34,48,.72),rgba(10,12,18,.82)) padding-box,linear-gradient(170deg,rgba(255,255,255,.45),rgba(255,255,255,.06) 30%,transparent) border-box!important;
+  -webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 -30px 80px -30px rgba(0,0,0,.9)!important}
+.sheet-bg.open{background:rgba(2,4,10,.38)!important}
+@media (max-width:899px){
+  .bnav{border:1px solid transparent!important;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04)) padding-box,linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 40%,rgba(255,255,255,.25)) border-box!important;
+    -webkit-backdrop-filter:blur(32px) saturate(200%)!important;backdrop-filter:blur(32px) saturate(200%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 18px 40px -14px rgba(0,0,0,.85)!important}
+  .minibar{background:linear-gradient(180deg,rgba(4,6,12,.6),rgba(4,6,12,.2))!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;border-bottom:1px solid rgba(255,255,255,.07)}}
+.bnav .nav-ind,nav.tabs .nav-ind{background:radial-gradient(100% 90% at 30% 10%,rgba(255,255,255,.4),transparent 50%),linear-gradient(175deg,var(--acc-l),var(--accent) 60%,var(--acc-d))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -6px color-mix(in srgb,var(--accent) 90%,transparent)!important}
+input,select,textarea{background-color:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important}
+.ktabs,.seg,.ms-seg,.n-vt{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-transparency:reduce){.panel,.tile,.hero,.mhero,.rings,.sheet,.bnav,nav.tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#10131b!important}body::before,body::after{display:none}}
+
+.rw svg{overflow:visible}
+.hero .rings,.rings.mini{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hc-bar .fill,.bar .fill{background:linear-gradient(90deg,var(--accent),var(--acc-l))!important}
 </style>
 
 <div class="splash" id="splash" aria-hidden="true">
@@ -1888,8 +1926,8 @@ function confetti(){sfx('celebrate');if(calm())return;try{navigator.vibrate&&nav
   const t0=performance.now();const tick=now=>{const k=(now-t0)/1600;x.clearRect(0,0,W,H);
     P.forEach(p=>{p.vy+=H*.0009;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.globalAlpha=Math.max(0,1-k*k);x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});
     if(k<1)requestAnimationFrame(tick);else c.remove()};requestAnimationFrame(tick)}
-function ring(p,val,label,sub,aria,href){const C=2*Math.PI*27,d=(C*Math.max(0,Math.min(1,p))).toFixed(1);
-  return `<${href?'a':'div'} class="ring"${href?` href="${href}"`:''}><div class="rw"><svg viewBox="0 0 66 66" role="img" aria-label="${esc(aria)}"><circle cx="33" cy="33" r="27" class="rt"/>${+d>0?`<circle cx="33" cy="33" r="27" class="rp${entering()?' grow':''}" stroke-dasharray="${d} ${C.toFixed(1)}"/>`:''}</svg><span class="rv">${val}</span></div><span class="rl">${label}</span><span class="rs">${sub}</span></${href?'a':'div'}>`}
+function ring(p,val,label,sub,aria,href){const C=2*Math.PI*27,d=(C*Math.max(0,Math.min(1,p))).toFixed(1),gid='rg'+(ring._n=(ring._n||0)+1);
+  return `<${href?'a':'div'} class="ring"${href?` href="${href}"`:''}><div class="rw"><svg viewBox="0 0 66 66" role="img" aria-label="${esc(aria)}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="rg-a"/><stop offset="1" class="rg-b"/></linearGradient></defs><circle cx="33" cy="33" r="27" class="rt"/>${+d>0?`<circle cx="33" cy="33" r="27" class="rp${entering()?' grow':''}" style="stroke:url(#${gid})" stroke-dasharray="${d} ${C.toFixed(1)}"/>`:''}</svg><span class="rv">${val}</span></div><span class="rl">${label}</span><span class="rs">${sub}</span></${href?'a':'div'}>`}
 const streakPill=(n,bump)=>`<span class="streak${n?'':' zero'}${bump?' bump':''}" title="Racha: ${dias(n)}">${svg(IC.flame)}${n}</span>`;
 function habitRow(h,d){const on=doneOn(d,h.id);
   const j=justDid('h',h.id+'|'+d);
