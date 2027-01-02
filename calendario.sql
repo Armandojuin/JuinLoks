@@ -335,7 +335,9 @@ begin
     'siguiente', coalesce(nx, 'Todo hecho ✓'),
     'gasto', public.jl_fmt_eur(out, cur), 'presupuesto_pct', case when bud > 0 then round(least(out / bud, 1), 2) else 0 end,
     'diario', case when bud > out then public.jl_fmt_eur(floor((bud - out) / lft), cur) || '/día' when bud > 0 then 'Sin margen' else '—' end,
-    'racha', rk);
+    'racha', rk,
+    'hechos', hd, 'pendientes', greatest(hn - hd, 0), 'gasto_num', round(out, 2),
+    'diario_num', case when bud > out then floor((bud - out) / lft) else 0 end, 'presupuesto_usado', case when bud > 0 then round(out / bud * 100) else 0 end);
 end $$;
 
 create or replace function public.jl_watch_habitos(t text, d date default (now() at time zone 'Europe/Madrid')::date) returns json
