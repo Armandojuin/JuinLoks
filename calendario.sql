@@ -288,3 +288,86 @@ end $$;
 
 revoke all on function public.jl_widget_do(text, text, text, date, jsonb) from public;
 grant execute on function public.jl_widget_do(text, text, text, date, jsonb) to anon, authenticated;
+
+-- 7. Apple Watch (app Atajos): resumen de hoy, hábitos pendientes, marcar un hábito por su nombre y apuntar un gasto
+create or replace function public.jl_fmt_eur(x numeric, cur text default '€') returns text
+language sql immutable as $$
+  select case when coalesce(cur, '€') in ('$', '£') then coalesce(cur, '€') else '' end
+      || replace(replace(replace(to_char(round(abs(coalesce(x, 0)), 2), case when round(abs(coalesce(x, 0)), 2) = trunc(abs(coalesce(x, 0))) then 'FM999,999,990' else 'FM999,999,990.00' end), ',', ' '), '.', ','), ' ', '.')
+      || case when coalesce(cur, '€') in ('$', '£') then '' else ' ' || coalesce(cur, '€') end
+$$;
+
+create or replace function public.jl_watch_hoy(t text, d date default (now() at time zone 'Europe/Madrid')::date) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare
+  j   jsonb := public.jl_widget(t, d)::jsonb;
+  cur text := coalesce(nullif(j->'config'->>'currency', ''), '€');
+  hn  int;  hd  int;  tn int;  td int;
+  nx  text; bud numeric; out numeric; lft int; txt text;
+begin
+  select count(*), count(*) filter (where (h->>'done')::boolean) into hn, hd from jsonb_array_elements(j->'habits') h;
+  select count(*) filter (where not (x->>'late')::boolean), count(*) filter (where not (x->>'late')::boolean and (x->>'done')::boolean) into tn, td from jsonb_array_elements(j->'tasks') x;
+  select coalesce(i.time || ' ', '') || i.name into nx from (
+    select h->>'name' as name, h->>'time' as time, 0 as late from jsonb_array_elements(j->'habits') h where not (h->>'done')::boolean
+    union all select x->>'title', x->>'time', case when (x->>'late')::boolean then 1 else 0 end from jsonb_array_elements(j->'tasks') x where not (x->>'done')::boolean
+  ) i order by i.late desc, (i.time is null), i.time limit 1;
+  select coalesce(sum((m->>'amount')::numeric), 0) into out from jsonb_array_elements(j->'money') m where m->>'type' = 'gasto';
+  bud := nullif(j->'config'->>'budget', '')::numeric;
+  lft := greatest(1, (date_trunc('month', d) + interval '1 month' - interval '1 day')::date - d + 1);
+  txt := 'Hábitos ' || case when hn > 0 then hd || '/' || hn else '—' end
+      || ' · Tareas ' || case when tn > 0 then td || '/' || tn else '—' end
+      || E'\n' || case when nx is null then 'Todo hecho por hoy ✓' else 'Siguiente: ' || nx end
+      || E'\n' || 'Gastos del mes: ' || public.jl_fmt_eur(out, cur) || case when bud > 0 then ' de ' || public.jl_fmt_eur(bud, cur) else '' end
+      || case when bud > out then E'\n' || 'Puedes gastar ' || public.jl_fmt_eur(floor((bud - out) / lft), cur) || ' al día'
+              when bud > 0 then E'\n' || 'Te has pasado ' || public.jl_fmt_eur(out - bud, cur) else '' end;
+  return json_build_object('texto', txt);
+end $$;
+
+create or replace function public.jl_watch_habitos(t text, d date default (now() at time zone 'Europe/Madrid')::date) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare j jsonb := public.jl_widget(t, d)::jsonb; l json;
+begin
+  select coalesce(json_agg(h->>'name' order by h->>'time' nulls last, h->>'name'), '[]'::json) into l
+  from jsonb_array_elements(j->'habits') h where not (h->>'done')::boolean;
+  return json_build_object('lista', l, 'texto', case when json_array_length(l) = 0 then 'Ya has hecho todos tus hábitos de hoy ✓' when json_array_length(l) = 1 then '1 pendiente' else json_array_length(l) || ' pendientes' end);
+end $$;
+
+create or replace function public.jl_watch_marcar(t text, nombre text, d date default (now() at time zone 'Europe/Madrid')::date) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare uid uuid; hid text; hn text; r json;
+begin
+  select user_id into uid from calendar_feeds where token = t;
+  if uid is null or t is null or length(t) < 20 then raise exception 'Enlace no válido'; end if;
+  select e.id, e.data->>'name' into hid, hn from entries e
+  where e.user_id = uid and e.col = 'habits' and not e.deleted and lower(trim(e.data->>'name')) = lower(trim(nombre))
+  order by coalesce((select (l.data->'done'->>e.id)::boolean from entries l where l.user_id = uid and l.col = 'habitlog' and l.id = to_char(d, 'YYYY-MM-DD')), false)
+  limit 1;
+  if hid is null then return json_build_object('texto', 'No encuentro el hábito «' || coalesce(nombre, '') || '»'); end if;
+  r := public.jl_widget_do(t, 'hab', hid, d);
+  return json_build_object('texto', case when (r->>'done')::boolean then '✓ ' || hn || ' hecho' else hn || ' desmarcado' end);
+end $$;
+
+create or replace function public.jl_watch_gasto(t text, importe text, categoria text default 'Otros', nota text default '', tipo text default 'gasto',
+                                                 d date default (now() at time zone 'Europe/Madrid')::date) returns json
+language plpgsql volatile security definer set search_path = public as $$
+declare amt numeric; cur text; cf jsonb; uid uuid;
+begin
+  select user_id into uid from calendar_feeds where token = t;
+  if uid is null then raise exception 'Enlace no válido'; end if;
+  amt := nullif(regexp_replace(replace(coalesce(importe, ''), ',', '.'), '[^0-9.]', '', 'g'), '')::numeric;
+  if amt is null or amt <= 0 then return json_build_object('texto', 'Cantidad no válida'); end if;
+  perform public.jl_widget_do(t, 'money', null, d, jsonb_build_object('type', case when tipo = 'ingreso' then 'ingreso' else 'gasto' end,
+          'amount', amt, 'category', coalesce(nullif(categoria, ''), 'Otros'), 'note', coalesce(nota, ''), 'date', to_char(d, 'YYYY-MM-DD')));
+  select data into cf from entries where user_id = uid and col = 'config' and id = 'main';
+  cur := coalesce(nullif(cf->>'currency', ''), '€');
+  return json_build_object('texto', '✓ ' || case when tipo = 'ingreso' then 'Ingreso' else 'Gasto' end || ' de ' || public.jl_fmt_eur(amt, cur) || ' en ' || coalesce(nullif(categoria, ''), 'Otros'));
+end $$;
+
+revoke all on function public.jl_watch_hoy(text, date) from public;
+revoke all on function public.jl_watch_habitos(text, date) from public;
+revoke all on function public.jl_watch_marcar(text, text, date) from public;
+revoke all on function public.jl_watch_gasto(text, text, text, text, text, date) from public;
+grant execute on function public.jl_watch_hoy(text, date) to anon, authenticated;
+grant execute on function public.jl_watch_habitos(text, date) to anon, authenticated;
+grant execute on function public.jl_watch_marcar(text, text, date) to anon, authenticated;
+grant execute on function public.jl_watch_gasto(text, text, text, text, text, date) to anon, authenticated;

@@ -699,6 +699,13 @@ i.tbt{font-style:italic;font-family:Georgia,serif}
   body.n-editing #pbar,body.n-editing .ktabs{display:none}
 }
 .sh-f input[type=time]:disabled{opacity:.4}
+.w-prev{padding:12px 14px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}.w-prev p{margin:4px 0 0;font-size:.92rem;line-height:1.5}
+.w-sc{border:1px solid var(--line);border-radius:14px;background:var(--surface2);overflow:hidden}.w-sc summary{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:600;cursor:pointer;list-style:none}.w-sc summary::-webkit-details-marker{display:none}
+.w-sc summary b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:.8rem;flex:none}
+.w-sc ol{margin:0;padding:0 14px 14px 34px;display:grid;gap:9px;font-size:.88rem;line-height:1.45}.w-sc code{font-size:.82rem;padding:1px 5px;border-radius:5px;background:var(--sunk)}
+.w-cp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:6px 6px 6px 10px;border-radius:10px;background:var(--sunk);font-size:.8rem;color:var(--muted)}.w-cp .btn.ok{background:var(--good,#22b46a)}
+.w-face{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:.88rem}.w-face p{margin:4px 0 0;line-height:1.45}
+#wBox{display:grid;gap:10px}
 .wg-steps{margin:0;padding-left:1.3em;display:grid;gap:8px;font-size:.92rem;line-height:1.45}.wg-steps a{color:var(--accent)}
 #wgBox{display:grid;gap:10px}.wg-k{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--sunk);border:1px solid var(--line)}
 .wg-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);flex:none}.wg-ic .ic{width:18px;height:18px}
@@ -2034,6 +2041,37 @@ const WG_KINDS=[['tareas','Hábitos y tareas','lo que te toca hoy, con su hora',
   ['semana','Semana de hábitos','tu racha y una cuadrícula de los días cumplidos',IC.flame||IC.habitos],['sueno','Sueño','lo que dormiste anoche y tu semana',IC.moon||IC.spark],
   ['siguiente','Lo siguiente','el próximo hábito o tarea, con cuenta atrás',IC.clock||IC.cal],['nota','Nota fijada','tu nota fijada, por ejemplo la lista de la compra',IC.notes||IC.edit]];
 const wgCode=m=>WIDGET_JS.split('__URL__').join(JL_SB.url).split('__KEY__').join(JL_SB.key).split('__TOKEN__').join(ui.wgTok||'').split('__APP__').join(new URL('.',location.href).href).split('__MODE__').join(m).split('__NAME__').join((WG_KINDS.find(k=>k[0]===m)||[])[1]||m);
+/* ---------- Apple Watch (app Atajos) ---------- */
+async function wMake(){const box=document.getElementById('wBox');if(!box)return;box.innerHTML='<p class="muted">Preparando…</p>';
+  try{const link=await feedLink(),tok=new URL(link).searchParams.get('t'),base=JL_SB.url+'/rest/v1/rpc/',k=encodeURIComponent(JL_SB.key);
+    let ok='';try{const r=await fetch(base+'jl_watch_hoy?t='+tok+'&apikey='+k);if(r.status===404){box.innerHTML='<p class="feed-err">Falta un paso: ejecuta de nuevo <code>calendario.sql</code> en Supabase y vuelve a pulsar.</p><button class="btn sm" data-act="wMake">Reintentar</button>';return}const j=await r.json();if(j&&j.texto)ok=`<div class="w-prev"><span class="lbl">Así se verá en el reloj</span><p>${esc(j.texto).replace(/\n/g,'<br>')}</p></div>`}catch(_){}
+    ui.wv={hoy:base+'jl_watch_hoy?t='+tok+'&apikey='+k,habitos:base+'jl_watch_habitos?t='+tok+'&apikey='+k,marcar:base+'jl_watch_marcar?apikey='+k,gasto:base+'jl_watch_gasto?apikey='+k,t:tok,cats:CATS.gasto.join('\n')};
+    const cp=(key,label)=>`<div class="w-cp"><span>${label}</span><button class="btn sm" data-act="wCopy" data-k="${key}">${svg(IC.copy)}Copiar</button></div>`;
+    const st=(n,title,steps)=>`<details class="w-sc"${n===1?' open':''}><summary><b>${n}</b>${title}</summary><ol>${steps.join('')}</ol></details>`;
+    box.innerHTML=ok+st(1,'Astren hoy',[
+      `<li>Abre <b>Atajos</b> en el iPhone y pulsa <b>+</b>. Toca el título y llámalo <b>Astren hoy</b>.</li>`,
+      `<li>Añade la acción <b>URL</b> y pega este enlace:${cp('hoy','Enlace de Astren hoy')}</li>`,
+      `<li>Añade <b>Obtener contenido de URL</b> (se une sola a la anterior).</li>`,
+      `<li>Añade <b>Obtener valor del diccionario</b> y en <b>Clave</b> escribe <code>texto</code>.</li>`,
+      `<li>Añade <b>Mostrar resultado</b>.</li>`,
+      `<li>Pulsa la <b>ⓘ</b> (o el nombre del atajo → Detalles) y activa <b>Mostrar en Apple Watch</b>.</li>`])
+    +st(2,'Marcar hábito',[
+      `<li>Crea otro atajo llamado <b>Marcar hábito</b>.</li>`,
+      `<li><b>URL</b> con este enlace:${cp('habitos','Enlace de hábitos pendientes')}</li>`,
+      `<li><b>Obtener contenido de URL</b> → <b>Obtener valor del diccionario</b> con clave <code>lista</code> → <b>Elegir de la lista</b>.</li>`,
+      `<li>Otra acción <b>URL</b> con este enlace:${cp('marcar','Enlace para marcar')}</li>`,
+      `<li><b>Obtener contenido de URL</b>: toca la flecha para ver más, pon <b>Método: POST</b>, <b>Cuerpo de la solicitud: JSON</b> y añade dos campos de <b>Texto</b>:<br><code>t</code> con tu clave${cp('t','Tu clave')}<code>nombre</code> con la variable <b>Elemento elegido</b>.</li>`,
+      `<li><b>Obtener valor del diccionario</b> con clave <code>texto</code> → <b>Mostrar resultado</b>. Activa <b>Mostrar en Apple Watch</b>.</li>`])
+    +st(3,'Apuntar gasto',[
+      `<li>Crea otro atajo llamado <b>Apuntar gasto</b>.</li>`,
+      `<li><b>Solicitar entrada</b>: tipo <b>Número</b>, pregunta «¿Cuánto?».</li>`,
+      `<li><b>Texto</b> con tus categorías (una por línea):${cp('cats','Lista de categorías')}Después <b>Dividir texto</b> (por saltos de línea) → <b>Elegir de la lista</b> con la pregunta «Categoría».</li>`,
+      `<li><b>URL</b> con este enlace:${cp('gasto','Enlace para apuntar')}</li>`,
+      `<li><b>Obtener contenido de URL</b> con <b>Método: POST</b>, <b>Cuerpo: JSON</b> y tres campos de <b>Texto</b>: <code>t</code> con tu clave${cp('t','Tu clave')}<code>importe</code> con <b>Entrada proporcionada</b> y <code>categoria</code> (sin tilde) con <b>Elemento elegido</b>.</li>`,
+      `<li><b>Obtener valor del diccionario</b> con clave <code>texto</code> → <b>Mostrar resultado</b>. Activa <b>Mostrar en Apple Watch</b>.</li>`])
+    +`<div class="w-face"><b>En la esfera del reloj</b><p>Mantén pulsada la esfera → <b>Editar</b> → desliza hasta <b>Complicaciones</b> → toca un hueco → <b>Atajos</b> → elige el atajo. Repite con los otros dos.</p></div>
+    <p class="muted aj-note">El enlace y la clave son secretos: dan acceso a tus hábitos, tareas y gastos. No los compartas.</p>`}
+  catch(e){const m=(e&&(e.message||e.code))||'';box.innerHTML=`<p class="feed-err">No se pudo preparar: ${esc(m||'sin conexión')}</p><button class="btn sm" data-act="wMake">Reintentar</button>`}}
 async function wgMake(){const box=document.getElementById('wgBox');if(!box)return;box.innerHTML='<p class="muted">Preparando tu widget…</p>';
   try{const link=await feedLink(),tok=new URL(link).searchParams.get('t');
     let ok='';try{const r=await fetch(JL_SB.url+'/rest/v1/rpc/jl_widget',{method:'POST',headers:{apikey:JL_SB.key,'Content-Type':'application/json'},body:JSON.stringify({t:tok,d:today()})});
@@ -2411,6 +2449,10 @@ const SHEETS={
     ${habTimeFields(h)}
     <button class="btn big" type="submit">Guardar cambios</button>
     <div class="sh-btns"><button type="button" class="btn ghost" data-act="icsOne">${svg(IC.cal)}Calendario de Apple</button>${h.time||hVary(h)?'<button type="button" class="btn ghost" data-act="habClear">Quitar la hora</button>':''}<button type="button" class="btn ghost" data-act="habDel">Borrar hábito</button></div></form>`},
+  watch:()=>`<div class="sh-hd"><h2>Apple Watch</h2>${closeBtn()}</div>
+    <p class="muted" style="margin:0">Tres atajos para el reloj con la app <b>Atajos</b>: <b>Astren hoy</b> (resumen del día), <b>Marcar hábito</b> y <b>Apuntar gasto</b>. Después los pones en la esfera como complicación.</p>
+    <p class="muted aj-note" style="margin:0">Antes, una sola vez: ejecuta de nuevo <code>calendario.sql</code> en Supabase (SQL Editor → New query → Run).</p>
+    <div id="wBox"><button class="btn big" data-act="wMake">${svg(IC.spark||IC.check)}Preparar mis atajos</button></div>`,
   widget:()=>`<div class="sh-hd"><h2>Widgets para iPhone</h2>${closeBtn()}</div>
     <p class="muted" style="margin:0">Siete widgets para la pantalla de inicio y la de bloqueo: <b>hábitos y tareas</b>, <b>gastos</b>, <b>resumen de Hoy</b>, <b>semana de hábitos</b>, <b>sueño</b>, <b>lo siguiente</b> y <b>nota fijada</b>. Tócalos para abrir Astren. Funcionan con <b>Scriptable</b>, una app gratuita.</p>
     <ol class="wg-steps"><li>Instala <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable</a> desde el App Store.</li>
@@ -3011,6 +3053,7 @@ dyn(){let cur=(S.config.accent||DEF_ACCENT).toLowerCase();if(cur==='#0a0a0a')cur
   </section>
   <section class="panel aj"><h2>Calendario y widget</h2>
     <button class="aj-link" data-act="sheet" data-k="apple">${row(IC.cal,'Calendario de Apple o Google','ver tus tareas y hábitos con hora',svg(IC.arrow,'ic aj-go'))}</button>
+    <button class="aj-link" data-act="sheet" data-k="watch">${row(IC.clock||IC.cal,'Apple Watch','resumen, marcar hábitos y apuntar gastos desde el reloj',svg(IC.arrow,'ic aj-go'))}</button>
     <button class="aj-link" data-act="sheet" data-k="widget">${row(IC.grid||IC.cal,'Widgets para iPhone','pantalla de inicio y de bloqueo',svg(IC.arrow,'ic aj-go'))}</button>
   </section>
   <section class="panel aj aj-wide"><h2>Tus datos</h2>
@@ -3163,6 +3206,9 @@ document.addEventListener('click',e=>{
   else if(a==='icsAll')exportAll();
   else if(a==='makeFeed')makeFeed();
   else if(a==='wgMake')wgMake();
+  else if(a==='wMake')wMake();
+  else if(a==='wCopy'){const v=(ui.wv||{})[b.dataset.k]||'';const done=()=>{sfx('success');b.classList.add('ok');b.innerHTML=svg(IC.check)+'Copiado';setTimeout(()=>{if(b.isConnected){b.classList.remove('ok');b.innerHTML=svg(IC.copy)+'Copiar'}},1800)};
+    if(navigator.clipboard)navigator.clipboard.writeText(v).then(done).catch(()=>{window.prompt('Copia esto:',v)});else window.prompt('Copia esto:',v)}
   else if(a==='wgCopy'){const m=b.dataset.m||'tareas',v=wgCode(m),nm=(WG_KINDS.find(k=>k[0]===m)||[])[1]||'';const ta=document.getElementById('wgCode');if(ta)ta.value=v;const fb=()=>{const i=document.getElementById('wgCode');if(i){i.hidden=false;i.focus();i.select();try{document.execCommand('copy');toast('Copiado: '+nm+'. Pégalo en Scriptable')}catch(_){if(i)i.hidden=false;toast('Selecciona el código y cópialo')}}};
     if(navigator.clipboard)navigator.clipboard.writeText(v).then(()=>{sfx('success');b.classList.add('ok');toast('Copiado: '+nm+'. Pégalo en Scriptable')}).catch(fb);else fb()}
   else if(a==='feedCopy'){const v=ui.feed||'';(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>{const i=document.getElementById('feedUrl');if(i){i.focus();i.select()}toast('Selecciona el enlace y cópialo')})}
